@@ -1,6 +1,7 @@
 // eslint-disable-next-line import/prefer-default-export
 export const PATHS = {
   LANDING_PAGE: '/canteen',
+  BASKET: '/canteen/basket',
   STAFF_LANDING_PAGE: '/staff-canteen',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
 

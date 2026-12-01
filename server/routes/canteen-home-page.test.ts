@@ -116,7 +116,13 @@ describe('GET /canteen product catalogue', () => {
       )
       expect(card).toMatch(/data-qa="product-allergens">No allergens</)
       expect(card).toMatch(/data-qa="product-price">£0.10</)
-      expect(card).toMatch(/<button type="button"[^>]*data-variant-id="variant_10p-postage-stamp"/)
+      expect(card).toMatch(
+        /<form class="app-basket-control" id="basket-control-variant_10p-postage-stamp"[^>]*action="\/canteen\/basket"/,
+      )
+      const addButton = card.match(/<button[^>]*data-basket-action="add"[^>]*>/)[0]
+      expect(addButton).toContain('type="submit"')
+      expect(addButton).toContain('name="change"')
+      expect(addButton).toContain('value="add"')
       expect(textOf(card.match(/<button[\s\S]*?<\/button>/)[0])).toEqual('Add to basket 10p Postage Stamp')
     })
 

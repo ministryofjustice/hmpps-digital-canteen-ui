@@ -1,0 +1,45 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{#
+  The buttons are named "change", not "action", as a form field named "action" hides the form's action URL from scripts.
+  A product's basket control: Add to basket, or, once it's in the basket, its quantity with buttons to remove or add one.
+  A form, so it works without JavaScript. With JavaScript, assets/js/basketControls.ts submits it without reloading the
+  page, and replaces it with the control the server returns
+#}
+{% macro basketControl(product, csrfToken, returnTo) %}
+  <form class="app-basket-control" id="basket-control-{{ product.variantId }}" method="post" action="/canteen/basket" data-module="app-basket-control">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="variantId" value="{{ product.variantId }}">
+    <input type="hidden" name="title" value="{{ product.title }}">
+    <input type="hidden" name="unitPricePence" value="{{ product.unitPricePence }}">
+    <input type="hidden" name="returnTo" value="{{ returnTo }}">
+
+    {% if product.quantity > 0 %}
+      <div class="app-quantity-selector">
+        <button type="submit" name="change" value="decrease" class="app-quantity-selector__button" data-basket-action="decrease">
+          <span aria-hidden="true">&minus;</span>
+          <span class="govuk-visually-hidden">Remove one {{ product.title }}</span>
+        </button>
+        <span class="app-quantity-selector__value" data-qa="product-quantity">
+          {{ product.quantity }}<span class="govuk-visually-hidden"> in basket</span>
+        </span>
+        <button type="submit" name="change" value="increase" class="app-quantity-selector__button" data-basket-action="increase"{% if product.atMaxQuantity %} disabled aria-disabled="true"{% endif %}>
+          <span aria-hidden="true">+</span>
+          <span class="govuk-visually-hidden">Add one more {{ product.title }}</span>
+        </button>
+      </div>
+    {% else %}
+      {{ govukButton({
+        html: 'Add to basket<span class="govuk-visually-hidden"> ' + (product.title | escape) + '</span>',
+        type: "submit",
+        name: "change",
+        value: "add",
+        classes: "app-basket-control__add govuk-!-margin-bottom-0",
+        attributes: {
+          "data-basket-action": "add",
+          "data-variant-id": product.variantId
+        }
+      }) }}
+    {% endif %}
+  </form>
+{% endmacro %}

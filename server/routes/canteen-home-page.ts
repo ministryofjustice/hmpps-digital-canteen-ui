@@ -10,6 +10,7 @@ import ProductCatalogueService, {
 } from '../services/productCatalogueService'
 import buildPagination, { GovukPagination } from '../utils/pagination'
 import logger from '../../logger'
+import { basketSummary, MAX_QUANTITY, quantityOf, SessionBasket } from '../services/sessionBasket'
 
 export default function canteenRoutes(
   router: Router,
@@ -29,11 +30,6 @@ export default function canteenRoutes(
       prisonCode: user.establishment.agency_id,
     })
 
-    const basket = {
-      total: '10.00',
-      itemCount: 10,
-    }
-
     const catalogue = await loadProductCatalogue(productCatalogueService, {
       prisonId: user.establishment.agency_id,
       category: typeof req.query.category === 'string' ? req.query.category : undefined,
@@ -48,15 +44,27 @@ export default function canteenRoutes(
 
     return res.render('pages/canteen-home-page', {
       userName,
-      basket,
+      basket: basketSummary(req.session.basket),
       hoursRemaining: 24,
       spendBalance: '30.00',
       ...catalogue,
+      productCatalogue: productCatalogue && withBasketQuantities(productCatalogue, req.session.basket),
+      // Where the basket controls return to after a change: this page, with its category and page
+      returnTo: req.originalUrl,
     })
   })
 
   return router
 }
+
+// Each product's quantity in the basket, for its basket control
+const withBasketQuantities = (productCatalogue: ProductCatalogue, basket: SessionBasket | undefined) => ({
+  ...productCatalogue,
+  products: productCatalogue.products.map(product => {
+    const quantity = product.variantId ? quantityOf(basket, product.variantId) : 0
+    return { ...product, quantity, atMaxQuantity: quantity >= MAX_QUANTITY }
+  }),
+})
 
 /**
  * The product catalogue and its page links. If the catalogue can't be loaded, e.g. as the API doesn't have the product

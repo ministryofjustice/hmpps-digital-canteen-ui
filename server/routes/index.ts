@@ -2,6 +2,7 @@ import { Router } from 'express'
 
 import type { Services } from '../services'
 import canteenRoutes from './canteen-home-page'
+import basketRoutes from './basket'
 import staffCanteenRoutes from './staff-canteen-landing'
 import { PATHS } from '../constants/paths'
 import { requirePortal } from '../middleware/setUpPortals'
@@ -15,6 +16,7 @@ export default function routes({ auditService, telemetryService, productCatalogu
 
   // Prisoner portal routes
   canteenRoutes(router, auditService, telemetryService, productCatalogueService)
+  basketRoutes(router)
 
   // Staff portal routes
   staffCanteenRoutes(router, auditService, telemetryService, requirePortal('staff'))

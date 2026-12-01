@@ -76,6 +76,7 @@ describe('ProductCatalogueService', () => {
           allergens: 'No allergens',
           price: '£0.63',
           variantId: 'variant_1',
+          unitPricePence: 63,
         },
       ])
     })

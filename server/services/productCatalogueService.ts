@@ -20,6 +20,8 @@ interface ProductCard {
   allergens: string
   price: string
   variantId: string | null
+  // For the basket's totals, which are added up in pence so there are no rounding errors
+  unitPricePence: number | null
 }
 
 export interface ProductCatalogue {
@@ -66,6 +68,7 @@ const toProductCard = (product: Product): ProductCard => {
     allergens: formatAllergens(product.metadata?.allergens),
     price: formatPrice(variant?.calculatedPrice.calculatedAmount),
     variantId: variant?.id ?? null,
+    unitPricePence: variant ? Math.round(variant.calculatedPrice.calculatedAmount * 100) : null,
   }
 }
 

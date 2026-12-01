@@ -85,10 +85,13 @@
   margin-bottom: govuk-spacing(3);
 }
 
-// Keeps the buttons in a row aligned when titles or allergens differ in length
-.app-product-card__button {
-  width: 100%;
+// Keeps the basket controls in a row aligned when titles or allergens differ in length
+.app-basket-control {
   margin-top: auto;
+}
+
+.app-basket-control__add {
+  width: 100%;
 }
 
 // Right-aligned, as in the designs
