@@ -17,7 +17,7 @@
         {% set vapeLineItemId = item.lineItemId %}
         {% set vapeQuantity = item.quantity %}
     {% endif %}
-    {% if item.variantId == "variant_variant_01M6NN82NBN7DXBBTX4ZESGPBR" %}
+    {% if item.variantId == "variant_01M6NN82NBN7DXBBTX4ZESGPBR" %}
         {% set cheeseLineItemId = item.lineItemId %}
         {% set cheeseQuantity = item.quantity %}
     {% endif %}
@@ -82,7 +82,7 @@
 
     <form method="post" action="/api/add-line-item">
       <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-      <input type="hidden" name="productVariantId" value="variant_variant_01M6NN82NBN7DXBBTX4ZESGPBR">
+      <input type="hidden" name="productVariantId" value="variant_01M6NN82NBN7DXBBTX4ZESGPBR">
       <button type="submit" class="app-card app-card--green app-card--button">
           <div class="app-card__header">
               <svg class="app-card__icon" viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -120,7 +120,7 @@
 
     <form method="post" action="/api/remove-line-item">
       <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-      <input type="hidden" name="productVariantId" value="variant_variant_01M6NN82NBN7DXBBTX4ZESGPBR">
+      <input type="hidden" name="productVariantId" value="variant_01M6NN82NBN7DXBBTX4ZESGPBR">
       <input type="hidden" name="lineItemId" value="{{ cheeseLineItemId }}">
       <input type="hidden" name="quantity" value="{{ cheeseQuantity }}">
       <button type="submit" class="app-card app-card--green app-card--button">
