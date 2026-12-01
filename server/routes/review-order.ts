@@ -43,7 +43,7 @@ export default function reviewOrderRoute(
     const balance = {
       spendBalance: Number(30).toFixed(2),
       totalBasketAmount: Number(1.9).toFixed(2),
-      spendsAfterOrder: Number(28.9).toFixed(2),
+      spendsAfterOrder: Number(28.1).toFixed(2),
     }
 
     return res.render('pages/review-order-page', {

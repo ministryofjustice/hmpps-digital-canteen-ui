@@ -2,11 +2,12 @@ import { expect, test } from '@playwright/test'
 import { loginWithPrisonerAuth } from '../testUtils'
 import ReviewOrderPage from '../pages/reviewOrderPage'
 import config from '../../server/config'
+import { PATHS } from '../../server/constants/paths'
 
 test.describe('Review Order page', () => {
   test.beforeEach(async ({ page }) => {
     await loginWithPrisonerAuth(page)
-    await page.goto('/canteen/checkout-order')
+    await page.goto(PATHS.REVIEW_ORDER_PAGE)
   })
 
   test('can see page heading with username', async ({ page }) => {
@@ -34,12 +35,12 @@ test.describe('Review Order page', () => {
     const firstRowCells = checkoutPage.rows.nth(0).locator('td')
     await expect(firstRowCells.nth(0)).toContainText('Apple Juice 1L')
     await expect(firstRowCells.nth(1).locator('.quantity-value')).toHaveText('2')
-    await expect(firstRowCells.nth(2)).toHaveText('£1.20')
+    await expect(firstRowCells.nth(2)).toHaveText('£ 1.20')
 
     const secondRowCells = checkoutPage.rows.nth(1).locator('td')
     await expect(secondRowCells.nth(0)).toContainText('Orange')
     await expect(secondRowCells.nth(1).locator('.quantity-value')).toHaveText('1')
-    await expect(secondRowCells.nth(2)).toHaveText('£0.70')
+    await expect(secondRowCells.nth(2)).toHaveText('£ 0.70')
   })
 
   test('can see review orders details', async ({ page }) => {
@@ -47,13 +48,13 @@ test.describe('Review Order page', () => {
     await expect(checkoutPage.summaryRows).toHaveCount(3)
 
     await expect(checkoutPage.summaryRows.nth(0)).toContainText('Spends')
-    await expect(checkoutPage.summaryRows.nth(0)).toContainText('£30.00')
+    await expect(checkoutPage.summaryRows.nth(0)).toContainText('£ 30.00')
 
     await expect(checkoutPage.summaryRows.nth(1)).toContainText('Basket total')
-    await expect(checkoutPage.summaryRows.nth(1)).toContainText('£1.90')
+    await expect(checkoutPage.summaryRows.nth(1)).toContainText('£ 1.90')
 
     await expect(checkoutPage.summaryRows.nth(2)).toContainText('Spends after order')
-    await expect(checkoutPage.summaryRows.nth(2)).toContainText('£28.10')
+    await expect(checkoutPage.summaryRows.nth(2)).toContainText('£ 28.10')
   })
 
   test('can see button group', async ({ page }) => {
