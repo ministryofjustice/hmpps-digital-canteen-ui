@@ -13,11 +13,11 @@
 {% set cheeseLineItemId = "" %}
 {% set cheeseQuantity = 0 %}
 {% for item in basketDetails.items %}
-    {% if item.variantId == "variant_01M6NNAC4FXFBZ39R2JGXT9MRS" %}
+    {% if item.variantId == "variant_01M8S8034W7RSZPX61PHAHATW8" %}
         {% set vapeLineItemId = item.lineItemId %}
         {% set vapeQuantity = item.quantity %}
     {% endif %}
-    {% if item.variantId == "variant_01M6NN82NBN7DXBBTX4ZESGPBR" %}
+    {% if item.variantId == "variant_01M8S8A58WHFRWG4T4EY5FAGD1" %}
         {% set cheeseLineItemId = item.lineItemId %}
         {% set cheeseQuantity = item.quantity %}
     {% endif %}
