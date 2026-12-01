@@ -4,15 +4,15 @@
 
   {% set quantity = params.quantity or 1 %}
   {% set inBasket = params.inBasket or false %}
-  {% set checkoutMode = params.checkoutMode or false %}
+  {% set reviewOrderMode = params.reviewOrderMode or false %}
 
   <div class="quantity-component">
-    <div class="quantity-selector{% if not inBasket and not checkoutMode %} quantity-selector--hidden{% endif %}">
+    <div class="quantity-selector{% if not inBasket and not reviewOrderMode %} quantity-selector--hidden{% endif %}">
       <button type="button" class="quantity-btn js-quantity-btn"  data-change="-1"> - </button>
       <span class="quantity-value">{{ quantity }}</span>
       <button type="button" class="quantity-btn js-quantity-btn"  data-change="1">  + </button>
     </div>
-    {% if not checkoutMode and not inBasket %}
+    {% if not reviewOrderMode and not inBasket %}
     <div class="add-to-basket-container">
     {{ govukButton({
     text: "Add to basket",

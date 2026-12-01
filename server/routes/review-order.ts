@@ -9,7 +9,7 @@ export default function reviewOrderRoute(
   auditService: AuditService,
   telemetryService: TelemetryService,
 ): Router {
-  router.get(PATHS.CHECKOUT_ORDER_PAGE, async (req, res, _next) => {
+  router.get(PATHS.REVIEW_ORDER_PAGE, async (req, res, _next) => {
     await auditService.logPageView(Page.REVIEW_ORDER_PAGE, {
       who: res.locals.user.username,
       correlationId: req.id,
