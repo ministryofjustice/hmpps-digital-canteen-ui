@@ -1,0 +1,70 @@
+.basket-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.basket-item__image {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  flex-shrink: 0;
+}
+
+.govuk-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.govuk-table caption {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.govuk-table .govuk-table__header {
+  color: #1d70b8;
+  font-weight: 700;
+}
+
+.govuk-table__cell {
+  vertical-align: middle;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+/* Prevent long descriptions from expanding the column */
+.basket-item__content {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Column widths */
+.govuk-table th:nth-child(1),
+.govuk-table td:nth-child(1) {
+  width: 60%;
+}
+
+.govuk-table th:nth-child(2),
+.govuk-table td:nth-child(2) {
+  width: 15%;
+}
+
+.govuk-table th:nth-child(3),
+.govuk-table td:nth-child(3) {
+  width: 10%;
+}
+
+.govuk-table th:nth-child(4),
+.govuk-table td:nth-child(4) {
+  width: 15%;
+}
+
+.checkout-summary .govuk-summary-list {
+  width: 60%;
+}
+
+.govuk-summary-list__key {
+  padding-right: 100px;
+}

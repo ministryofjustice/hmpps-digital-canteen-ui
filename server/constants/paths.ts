@@ -3,6 +3,7 @@ export const PATHS = {
   LANDING_PAGE: '/canteen',
   PRODUCT_DETAILS_PAGE: '/canteen/product/:id',
   STAFF_LANDING_PAGE: '/staff-canteen',
+  CHECKOUT_ORDER_PAGE: '/canteen/review-order',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
 
   // BACKEND API

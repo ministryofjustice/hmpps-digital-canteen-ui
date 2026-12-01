@@ -91,7 +91,10 @@
        <p class="govuk-heading-l govuk-!-font-weight-bold govuk-!-margin-bottom-5">
          £{{ productDetails.productPrice }}
        </p>
-       {{ quantitySelector() }}
+       {{ quantitySelector({
+        inBasket: false,
+        quantity: 0
+       }) }}
      </div>
    </div>
 
