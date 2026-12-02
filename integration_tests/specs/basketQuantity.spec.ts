@@ -87,6 +87,24 @@ test.describe('Adding products to the basket, and changing their quantity', () =
     await expect(canteenPage.basketTotal).toHaveText('£ 1.36')
   })
 
+  test('changes made at the same time to different products are all kept', async ({ page }) => {
+    const canteenPage = await CanteenHomePage.verifyOnPage(page)
+
+    // Both submitted in the same instant, as two very fast clicks would be. The basket is kept in the session, so
+    // changes made at the same time could otherwise each start from the same basket, and one be lost
+    await page.evaluate(() => {
+      ;['basket-control-variant_10p-postage-stamp', 'basket-control-variant_1st-class-stamp'].forEach(id => {
+        const form = document.getElementById(id) as HTMLFormElement
+        form.requestSubmit(form.querySelector<HTMLButtonElement>('[data-basket-action="add"]'))
+      })
+    })
+
+    await expect(canteenPage.basketLabel).toHaveText('Basket total (2 items)')
+    await expect(canteenPage.basketTotal).toHaveText('£ 0.73')
+    await page.reload()
+    await expect(canteenPage.basketLabel).toHaveText('Basket total (2 items)')
+  })
+
   test('the basket is kept when the page is reloaded, and on other pages and categories', async ({ page }) => {
     let canteenPage = await CanteenHomePage.verifyOnPage(page)
     await canteenPage

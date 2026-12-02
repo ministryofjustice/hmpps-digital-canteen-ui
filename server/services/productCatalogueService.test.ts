@@ -71,7 +71,7 @@ describe('ProductCatalogueService', () => {
       expect(catalogue.products).toEqual([
         {
           title: '1st Class Stamp',
-          href: '/canteen/products/1st-class-stamp',
+          href: '/canteen/product/1st-class-stamp',
           imageUrl: '/assets/images/products/stamp.png',
           allergens: 'No allergens',
           price: '£0.63',

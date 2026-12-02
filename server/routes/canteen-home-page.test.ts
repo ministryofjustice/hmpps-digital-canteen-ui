@@ -112,7 +112,7 @@ describe('GET /canteen product catalogue', () => {
         '<img class="app-product-card__image" src="/assets/images/products/placeholder.svg" alt=""',
       )
       expect(card).toMatch(
-        /<a class="govuk-link app-product-card__link" href="\/canteen\/products\/10p-postage-stamp"[^>]*>10p Postage Stamp<\/a>/,
+        /<a class="govuk-link app-product-card__link" href="\/canteen\/product\/10p-postage-stamp"[^>]*>10p Postage Stamp<\/a>/,
       )
       expect(card).toMatch(/data-qa="product-allergens">No allergens</)
       expect(card).toMatch(/data-qa="product-price">£0.10</)

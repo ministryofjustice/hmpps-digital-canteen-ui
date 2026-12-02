@@ -1,4 +1,4 @@
-import { basketSummary, changeQuantity, MAX_QUANTITY, quantityOf, SessionBasket } from './sessionBasket'
+import { basketSummary, changeQuantity, MAX_PRODUCTS, MAX_QUANTITY, quantityOf, SessionBasket } from './sessionBasket'
 
 const stamp = { variantId: 'variant_stamp', title: '1st Class Stamp', unitPricePence: 63 }
 const chocolate = { variantId: 'variant_chocolate', title: 'Milk Chocolate Bar', unitPricePence: 75 }
@@ -40,6 +40,18 @@ describe('sessionBasket', () => {
       const basket: SessionBasket = { variant_stamp: { ...stamp, quantity: MAX_QUANTITY } }
 
       expect(quantityOf(changeQuantity(basket, stamp, 'increase'), stamp.variantId)).toEqual(MAX_QUANTITY)
+    })
+
+    it(`doesn't add a new product to a basket that already has ${MAX_PRODUCTS} products, but still changes those in it`, () => {
+      const full: SessionBasket = Object.fromEntries(
+        Array.from({ length: MAX_PRODUCTS }, (_, index) => [
+          `variant_${index}`,
+          { variantId: `variant_${index}`, title: `Product ${index}`, unitPricePence: 10, quantity: 1 },
+        ]),
+      )
+
+      expect(changeQuantity(full, stamp, 'add')).toBe(full)
+      expect(quantityOf(changeQuantity(full, { ...stamp, variantId: 'variant_0' }, 'increase'), 'variant_0')).toEqual(2)
     })
 
     it("doesn't change the basket it's given", () => {

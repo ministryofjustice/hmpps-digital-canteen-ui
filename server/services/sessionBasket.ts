@@ -6,6 +6,9 @@
 // A sanity limit on one product's quantity. Real purchase limits come from the purchase policy later
 export const MAX_QUANTITY = 99
 
+// A limit on the number of different products, so a basket, and the session it's kept in, can't grow without limit
+export const MAX_PRODUCTS = 100
+
 export const BASKET_ACTIONS = ['add', 'increase', 'decrease'] as const
 
 export type BasketAction = (typeof BASKET_ACTIONS)[number]
@@ -47,7 +50,8 @@ export const quantityOf = (basket: SessionBasket | undefined, variantId: string)
   basket?.[variantId]?.quantity ?? 0
 
 /**
- * The basket after adding, or removing one of, a product. A product whose quantity reaches 0 is removed
+ * The basket after adding, or removing one of, a product. A product whose quantity reaches 0 is removed. A new product
+ * isn't added to a basket that already has MAX_PRODUCTS products
  */
 export const changeQuantity = (
   basket: SessionBasket | undefined,
@@ -55,6 +59,9 @@ export const changeQuantity = (
   action: BasketAction,
 ): SessionBasket => {
   const { [product.variantId]: line, ...otherLines } = basket ?? {}
+  if (!line && Object.keys(otherLines).length >= MAX_PRODUCTS) {
+    return basket
+  }
   const quantity = newQuantity(line?.quantity ?? 0, action)
   return quantity > 0 ? { ...otherLines, [product.variantId]: { ...product, quantity } } : otherLines
 }
