@@ -1,0 +1,24 @@
+{% from "./basket-control.njk" import basketControl %}
+
+{#
+  A product in the catalogue grid.
+  The image is decorative, as the title link next to it names the product.
+  A product without a variant can't be added to the basket, so it has no basket control
+#}
+{% macro productCard(product, csrfToken, returnTo) %}
+  <li class="app-product-card" data-qa="product-card">
+    <div class="app-product-card__image-container">
+      {% if product.imageUrl %}
+        <img class="app-product-card__image" src="{{ product.imageUrl }}" alt="" loading="lazy">
+      {% endif %}
+    </div>
+    <h3 class="govuk-heading-s app-product-card__title">
+      <a class="govuk-link app-product-card__link" href="{{ product.href }}" title="{{ product.title }}">{{ product.title }}</a>
+    </h3>
+    <p class="govuk-body-s govuk-!-font-weight-bold app-product-card__allergens" data-qa="product-allergens">{{ product.allergens }}</p>
+    <p class="govuk-body govuk-!-font-weight-bold app-product-card__price" data-qa="product-price">{{ product.price }}</p>
+    {% if product.variantId %}
+      {{ basketControl(product, csrfToken, returnTo) }}
+    {% endif %}
+  </li>
+{% endmacro %}

@@ -1,4 +1,5 @@
 import { HmppsUser } from '../../interfaces/hmppsUser'
+import type { SessionBasket } from '../../services/sessionBasket'
 
 export declare module 'express-session' {
   // Declare that the session will potentially contain these additional fields
@@ -10,6 +11,8 @@ export declare module 'express-session' {
     cartId: string
     allContacts: PrisonerContact[]
     medusaUserCreated: boolean
+    // The products the prisoner has added to their basket, by variant id. Kept in the session until the basket API is used
+    basket: SessionBasket
   }
 }
 
