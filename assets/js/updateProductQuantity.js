@@ -1,30 +1,28 @@
-function updateQuantity(change) {
-  const quantityElement = document.getElementById('quantity')
-  if (!quantityElement) return
-
-  let quantity = parseInt(quantityElement.textContent, 10) || 1
-  quantity = Math.max(1, quantity + change)
-  quantityElement.textContent = quantity
-}
-
 document.addEventListener('DOMContentLoaded', () => {
+  // Swap to enhanced UI: hide quantity selectors, show Add to basket buttons
+  document.querySelectorAll('[data-quantity-selector]').forEach(selector => {
+    selector.classList.add('quantity-selector--hidden')
+  })
+  document.querySelectorAll('[data-add-to-basket]').forEach(btn => {
+    btn.classList.remove('quantity-selector--hidden')
+  })
 
-  // With JS: intercept form submit, show quantity selector instead
   document.querySelectorAll('[data-add-to-basket]').forEach(addBtn => {
-    addBtn.addEventListener('click', (event) => {
+    addBtn.addEventListener('click', event => {
       event.preventDefault()
       const variantId = addBtn.dataset.addToBasket
       const selector = document.querySelector(`[data-quantity-selector="${variantId}"]`)
-      addBtn.style.display = 'none'
-      selector.style.display = 'inline-flex'
+      addBtn.classList.add('quantity-selector--hidden')
+      selector.classList.remove('quantity-selector--hidden')
       // TODO: API call to add item
     })
   })
 
-  // Quantity +/- buttons (JS-only, not in the no-JS path)
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', event => {
     const button = event.target.closest('.js-quantity-btn')
     if (!button) return
+
+    event.preventDefault()
 
     const selector = button.closest('[data-quantity-selector]')
     const quantityEl = selector.querySelector('[data-quantity]')
@@ -35,8 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (quantity === 0) {
       const variantId = selector.dataset.quantitySelector
       const addBtn = document.querySelector(`[data-add-to-basket="${variantId}"]`)
-      selector.style.display = 'none'
-      addBtn.style.display = ''
+      selector.classList.add('quantity-selector--hidden')
+      addBtn.classList.remove('quantity-selector--hidden')
     }
 
     // TODO: API call to update quantity
