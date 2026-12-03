@@ -49,7 +49,7 @@ export default class OrderSubmittedPage extends AbstractPage {
     this.whatHappensNextHeading = page.getByRole('heading', { name: 'What happens next' })
     this.whatHappensNextBody = page.locator('.govuk-body')
     this.yourOrderLink = page.locator('a', { hasText: 'Your order' })
-    this.backToCanteenButton = page.getByRole('link', { name: 'Back to Canteen' })
+    this.backToCanteenButton = page.getByRole('button', { name: 'Back to Canteen' })
     this.breadcrumbHome = page.locator('.govuk-breadcrumbs__link', { hasText: 'Home' })
     this.breadcrumbCanteen = page.locator('.govuk-breadcrumbs__link', { hasText: 'Canteen' })
   }
