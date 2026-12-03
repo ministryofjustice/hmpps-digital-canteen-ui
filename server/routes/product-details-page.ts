@@ -3,6 +3,9 @@ import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
 import AuditService, { Page } from '../services/auditService'
 import { PATHS } from '../constants/paths'
 import TelemetryService from '../services/telemetryService'
+import createError from "http-errors";
+import {basketSummary, changeQuantity, MAX_QUANTITY, quantityOf} from "../services/sessionBasket";
+import {basketControlId, safeReturnTo} from "./basket";
 
 export default function productDetailsPage(
   router: Router,
@@ -79,6 +82,17 @@ export default function productDetailsPage(
       productDetails,
       basket,
     })
+  })
+
+  // non javascript backup (needs commpleted)
+  router.post('/api/update-basket', async (req, res) => {
+    const { variantId } = req.body
+
+    // TODO: call basket API to add one item
+
+    // Redirect back to where they came from
+    const returnTo = req.get('Referer') || PATHS.PRODUCT_DETAILS_PAGE
+    return res.redirect(303, returnTo)
   })
 
   return router

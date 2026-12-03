@@ -8,19 +8,37 @@ function updateQuantity(change) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.js-quantity-btn').forEach(button => {
-    button.addEventListener('click', () => {
-      updateQuantity(Number(button.dataset.change))
+
+  // With JS: intercept form submit, show quantity selector instead
+  document.querySelectorAll('[data-add-to-basket]').forEach(addBtn => {
+    addBtn.addEventListener('click', (event) => {
+      event.preventDefault()
+      const variantId = addBtn.dataset.addToBasket
+      const selector = document.querySelector(`[data-quantity-selector="${variantId}"]`)
+      addBtn.style.display = 'none'
+      selector.style.display = 'inline-flex'
+      // TODO: API call to add item
     })
   })
 
-  const addToBasketBtn = document.getElementById('add-to-basket-btn')
-  const quantitySelector = document.getElementById('quantity-selector')
+  // Quantity +/- buttons (JS-only, not in the no-JS path)
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.js-quantity-btn')
+    if (!button) return
 
-  if (addToBasketBtn && quantitySelector) {
-    addToBasketBtn.addEventListener('click', () => {
-      addToBasketBtn.style.display = 'none'
-      quantitySelector.style.display = 'inline-flex'
-    })
-  }
+    const selector = button.closest('[data-quantity-selector]')
+    const quantityEl = selector.querySelector('[data-quantity]')
+    let quantity = parseInt(quantityEl.textContent, 10) || 1
+    quantity = Math.max(0, quantity + Number(button.dataset.change))
+    quantityEl.textContent = quantity
+
+    if (quantity === 0) {
+      const variantId = selector.dataset.quantitySelector
+      const addBtn = document.querySelector(`[data-add-to-basket="${variantId}"]`)
+      selector.style.display = 'none'
+      addBtn.style.display = ''
+    }
+
+    // TODO: API call to update quantity
+  })
 })

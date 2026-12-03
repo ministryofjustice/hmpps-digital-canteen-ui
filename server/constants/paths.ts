@@ -2,6 +2,7 @@
 export const PATHS = {
   LANDING_PAGE: '/canteen',
   BASKET: '/canteen/basket',
+  BASKET1: '/canteen/basket1',
   PRODUCT_DETAILS_PAGE: '/canteen/product/:id',
   STAFF_LANDING_PAGE: '/staff-canteen',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
@@ -16,4 +17,5 @@ export const PATHS = {
   PRODUCT_CATEGORIES: '/api/product-categories',
   PRODUCTS: '/api/products',
   RETRIEVE_CONTACTS: '/api/prisoner-contacts/:prisonerNumber',
+  UPDATE_BASKET: '/api/update-basket',
 }

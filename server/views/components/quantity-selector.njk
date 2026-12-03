@@ -1,21 +1,26 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
-{% macro quantitySelector() %}
-     <div id="quantity-selector" class="quantity-selector quantity-selector--hidden">
-       <button type="button" class="quantity-btn js-quantity-btn" data-change="-1">
-         -
-       </button>
-       <span id="quantity" class="quantity-value">1</span>
-       <button type="button" class="quantity-btn js-quantity-btn" data-change="1">
-         +
-       </button>
-     </div>
-     <div id="add-to-basket-container">
-       {{ govukButton({
-         text: "Add to basket",
-         attributes: {
-           id: "add-to-basket-btn"
-         }
-       }) }}
-      </div>
+{% macro quantitySelector(variantId, csrfToken) %}
+  <form method="post" action="/api/update-basket">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="variantId" value="{{ variantId }}">
+
+    <div data-quantity-selector="{{ variantId }}" class="quantity-selector quantity-selector--hidden">
+      <button type="button" class="quantity-btn js-quantity-btn" data-change="-1">
+        -
+      </button>
+      <span data-quantity="{{ variantId }}" class="quantity-value">1</span>
+      <button type="button" class="quantity-btn js-quantity-btn" data-change="1">
+        +
+      </button>
+    </div>
+
+    {{ govukButton({
+      text: "Add to basket",
+      type: "submit",
+      attributes: {
+        "data-add-to-basket": variantId
+      }
+    }) }}
+  </form>
 {% endmacro %}

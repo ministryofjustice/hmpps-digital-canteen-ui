@@ -91,7 +91,7 @@
        <p class="govuk-heading-l govuk-!-font-weight-bold govuk-!-margin-bottom-5">
          £{{ productDetails.productPrice }}
        </p>
-       {{ quantitySelector() }}
+       {{ quantitySelector(productDetails.variantId, csrfToken) }}
      </div>
    </div>
 
