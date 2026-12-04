@@ -30,12 +30,17 @@ test.describe('Review Order page', () => {
     await expect(checkoutPage.headers).toHaveCount(4)
 
     // Verify initial row values
-    await expect(checkoutPage.rows).toHaveCount(1)
+    await expect(checkoutPage.rows).toHaveCount(2)
 
     const firstRowCells = checkoutPage.rows.nth(0).locator('td')
     await expect(firstRowCells.nth(0)).toContainText('Apple Juice 1L')
     await expect(firstRowCells.nth(1).locator('.quantity-value')).toHaveText('2')
     await expect(firstRowCells.nth(2)).toHaveText('£ 1.20')
+
+    const secondRowCells = checkoutPage.rows.nth(1).locator('td')
+    await expect(secondRowCells.nth(0)).toContainText('Orange')
+    await expect(secondRowCells.nth(1).locator('.quantity-value')).toHaveText('1')
+    await expect(secondRowCells.nth(2)).toHaveText('£ 0.70')
   })
 
   test('can see review orders details', async ({ page }) => {
