@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { loginWithPrisonerAuth } from '../testUtils'
 import CanteenHomePage from '../pages/canteenHomePage'
+import digitalCanteenApi from '../mockApis/digitalCanteenApi'
 
 test.describe('Canteen home page', () => {
   test.beforeEach(async ({ page }) => {
+    await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
     await loginWithPrisonerAuth(page)
     await page.goto('/canteen')
   })
@@ -32,6 +34,11 @@ test.describe('Canteen home page', () => {
     await expect(canteenHomePage.summaryValues.nth(1)).toContainText('£')
     await expect(canteenHomePage.summaryValues.nth(2)).toContainText('Friday')
     await expect(canteenHomePage.summaryValues.nth(3)).toContainText('hours left to order')
+  })
+
+  test('can see spends balance', async ({ page }) => {
+    const canteenHomePage = await CanteenHomePage.verifyOnPage(page)
+    await expect(canteenHomePage.summaryValues.nth(0)).toHaveText('£100.00')
   })
 
   test('can see search component', async ({ page }) => {

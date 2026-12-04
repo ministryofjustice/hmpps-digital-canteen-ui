@@ -7,7 +7,7 @@ import { PATHS } from '../constants/paths'
 import { requirePortal } from '../middleware/setUpPortals'
 import productDetailsPage from './product-details-page'
 
-export default function routes({ auditService, telemetryService }: Services): Router {
+export default function routes({ auditService, telemetryService, canteenService }: Services): Router {
   const router = Router()
 
   router.get('/', async (req, res, _next) => {
@@ -15,7 +15,7 @@ export default function routes({ auditService, telemetryService }: Services): Ro
   })
 
   // Prisoner portal routes
-  canteenRoutes(router, auditService, telemetryService)
+  canteenRoutes(router, auditService, telemetryService, canteenService)
   productDetailsPage(router, auditService, telemetryService)
 
   // Staff portal routes
