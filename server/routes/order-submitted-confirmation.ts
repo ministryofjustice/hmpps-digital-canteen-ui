@@ -44,7 +44,7 @@ export default function orderSubmittedConfirmationPage(
     ]
     // todo: implement other order info, may come from same source as order items
     const orderDate = '20 Feb 2026 at 11:00'
-    const orderTotal = 0.7
+    const orderTotal = 2.2
     // todo: implement spends, I suspect will need API calls, as we need accurate data (can be modified by other service etc)
     const spends = 30
     const spendsAfterOrder = spends - orderTotal
