@@ -1,0 +1,87 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "../components/show-basket-items.njk" import showBasketItems %}
+{% from "../components/quantity-selector.njk" import quantitySelector %}
+
+
+{% set homeLinkHref = launchpadHome %}
+{% set pageTitle = "Checkout" %}
+
+{% block pageTitle %}
+  {{ pageTitle }} - GOV.UK
+{% endblock %}
+
+{% block beforeContent %}
+   {{ govukBreadcrumbs({
+                 classes: "govuk-!-margin-bottom-2",
+                   items: [
+                     {
+                       text: "Home",
+                       href: launchpadHome
+                     },
+                     {
+                       text: "Canteen",
+                       href: "/"
+                     },
+                     {
+                       text: "Checkout",
+                       href: undefined
+                     }
+                   ]
+          }) }}
+{% endblock %}
+
+
+{% block content %}
+  <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+
+ {{ showBasketItems({basketItems: basketItems, userName: userName, csrfToken: csrfToken, returnUrl: "/canteen/review-order"}) }}
+
+<h3 class="govuk-heading-m govuk-!-margin-bottom-2">
+         Review your order details
+       </h3>
+<div class="checkout-summary">
+
+  {{ govukSummaryList({
+    rows: [
+      {
+        key: {
+          text: "Spends"
+        },
+        value: {
+          text: "£ " + balance.spendBalance
+        }
+      },
+      {
+        key: {
+          text: "Basket total"
+        },
+        value: {
+          html: "<strong>£ " + balance.totalBasketAmount + "</strong>"
+        }
+      },
+      {
+        key: {
+          text: "Spends after order"
+        },
+         value: {
+         text: "£ " + balance.spendsAfterOrder
+         }
+      }
+    ]
+  }) }}
+ </div>
+  <div class="govuk-button-group">
+    {{ govukButton({
+      text: "Send order"
+    }) }}
+
+    {{ govukButton({
+      text: "Back to Canteen",
+      classes: "govuk-button--secondary",
+      href: '/canteen'
+    }) }}
+  </div>
+{% endblock %}

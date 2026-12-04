@@ -1,21 +1,61 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
-{% macro quantitySelector() %}
-     <div id="quantity-selector" class="quantity-selector quantity-selector--hidden">
-       <button type="button" class="quantity-btn js-quantity-btn" data-change="-1">
-         -
-       </button>
-       <span id="quantity" class="quantity-value">1</span>
-       <button type="button" class="quantity-btn js-quantity-btn" data-change="1">
-         +
-       </button>
-     </div>
-     <div id="add-to-basket-container">
-       {{ govukButton({
-         text: "Add to basket",
-         attributes: {
-           id: "add-to-basket-btn"
-         }
-       }) }}
-      </div>
+{% macro quantitySelector(params = {}) %}
+
+
+{% set quantity = params.quantity or 0 %}
+{% set reviewOrderMode = params.reviewOrderMode or false %}
+{% set variantId = params.variantId %}
+{% set csrfToken = params.csrfToken %}
+{% set returnUrl = params.returnUrl or undefined %}
+
+<form method="post" action="/api/update-basket">
+
+  <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+  <input type="hidden" name="variantId" value="{{ variantId }}">
+  <input type="hidden" name="quantity" value="{{ quantity }}">
+  <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
+
+  <input type="hidden" name="reviewOrderMode" value="{{ reviewOrderMode }}">
+
+  {% if quantity > 0 or reviewOrderMode %}
+
+    <div class="quantity-selector">
+
+      <button
+        type="submit"
+        name="action"
+        value="decrease"
+        class="quantity-btn"
+        {% if reviewOrderMode and quantity <= 1 %}disabled{% endif %}
+      >
+        -
+      </button>
+
+      <span class="quantity-value">{{ quantity }}</span>
+
+      <button
+        type="submit"
+        name="action"
+        value="increase"
+        class="quantity-btn"
+      >
+        +
+      </button>
+
+    </div>
+
+  {% else %}
+
+    {{ govukButton({
+      text: "Add to basket",
+      type: "submit",
+      name: "action",
+      value: "add"
+    }) }}
+
+  {% endif %}
+
+</form>
+
 {% endmacro %}

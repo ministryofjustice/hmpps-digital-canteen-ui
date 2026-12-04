@@ -7,7 +7,7 @@ import { PATHS } from '../../server/constants/paths'
 test.describe('Canteen Product details page', () => {
   test.beforeEach(async ({ page }) => {
     await loginWithPrisonerAuth(page)
-    await page.goto('/canteen/product/:id')
+    await page.goto('/canteen/product/123')
   })
 
   test('can see page heading with username', async ({ page }) => {

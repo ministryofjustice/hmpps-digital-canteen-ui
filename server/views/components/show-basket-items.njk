@@ -1,0 +1,86 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "components/quantity-selector.njk" import quantitySelector %}
+{%- from "govuk/components/table/macro.njk" import govukTable -%}
+
+{% macro basketItemCell(item) %}
+  <div class="basket-item">
+    <img
+      src="{{ item.image }}"
+      alt="{{ item.name }}"
+      class="basket-item__image">
+
+    <div class="basket-item__content">
+      <strong class="govuk-body">{{ item.name }}</strong>
+
+      <p class="govuk-body-s govuk-!-margin-bottom-0">
+        {{ item.description }}
+      </p>
+    </div>
+  </div>
+{% endmacro %}
+
+
+{% macro showBasketItems(params = {}) %}
+{% set basketItems = params.basketItems or [] %}
+{% set userName = params.userName or undefined %}
+{% set csrfToken = params.csrfToken or undefined %}
+{% set returnUrl = params.returnUrl or undefined %}
+
+{% set rows = [] %}
+{% for item in basketItems %}
+  {% set row = [
+    {
+      html:  basketItemCell(item)
+    },
+    {
+      html: quantitySelector({
+         variantId: item.id,
+         quantity: item.quantity,
+         csrfToken: csrfToken,
+         reviewOrderMode: true,
+         returnUrl: returnUrl
+      })
+    },
+    {
+      text: "£ " + item.price
+    },
+    {
+      html: '<a href="/basket/remove/' + item.id + '" class="govuk-link">Remove</a>'
+    }
+  ] %}
+
+{% set rows = rows.concat([row]) %}
+{% endfor %}
+
+{{ govukTable({
+  attributes: {
+    "data-module": "moj-sortable-table"
+  },
+  caption: userName+"'s Basket",
+  head: [
+    {
+      text: "Item",
+      attributes: {
+        "aria-sort": "ascending"
+      }
+    },
+    {
+      text: "Quantity",
+      attributes: {
+        "aria-sort": "none"
+      }
+    },
+    {
+      text: "Price",
+      attributes: {
+        "aria-sort": "none"
+      }
+    },
+    {
+      text: " "
+    }
+  ],
+  rows: rows
+  })
+  }}
+  {% endmacro %}
