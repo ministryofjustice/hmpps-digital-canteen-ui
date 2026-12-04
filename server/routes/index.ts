@@ -6,6 +6,7 @@ import staffCanteenRoutes from './staff-canteen-landing'
 import { PATHS } from '../constants/paths'
 import { requirePortal } from '../middleware/setUpPortals'
 import productDetailsPage from './product-details-page'
+import orderSubmittedConfirmation from './order-submitted-confirmation'
 
 export default function routes({ auditService, telemetryService }: Services): Router {
   const router = Router()
@@ -17,6 +18,7 @@ export default function routes({ auditService, telemetryService }: Services): Ro
   // Prisoner portal routes
   canteenRoutes(router, auditService, telemetryService)
   productDetailsPage(router, auditService, telemetryService)
+  orderSubmittedConfirmation(router, auditService, telemetryService)
 
   // Staff portal routes
   staffCanteenRoutes(router, auditService, telemetryService, requirePortal('staff'))
