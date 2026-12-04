@@ -13,4 +13,5 @@ export const PATHS = {
   REMOVE_LINE_ITEM: '/api/remove-line-item',
   REMOVE_BASKET: '/api/remove-basket',
   RETRIEVE_CONTACTS: '/api/prisoner-contacts/:prisonerNumber',
+  RETRIEVE_PRISONER_BALANCES: '/api/prisoner-balance/:prisonNumber',
 }

@@ -2,22 +2,17 @@ import { RestClient, asSystem } from '@ministryofjustice/hmpps-rest-client'
 import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import config from '../config'
 import logger from '../../logger'
+import { BalanceResponse, CreateMedusaUserRequest } from '../model/canteen.model'
+import { PATHS } from '../constants/paths'
 import {
   AddLineItemsRequest,
   AddLineItemsResponse,
-  CompleteCartResponse,
-  CreateMedusaUserRequest,
-  EnrichedPrisoner,
   GetBasketRequest,
   GetBasketResponse,
-  PaymentRequest,
-  PolicyEvaluation,
-  PolicyResult,
   RemoveBasketRequest,
   RemoveLineItemFromBasketRequest,
   RemoveLineItemsResponse,
-} from '../canteen.model'
-import { PATHS } from '../constants/paths'
+} from '../model/medusa.basket.model'
 
 export default class DigitalCanteenApiClient extends RestClient {
   constructor(authenticationClient: AuthenticationClient) {
@@ -74,30 +69,10 @@ export default class DigitalCanteenApiClient extends RestClient {
     )
   }
 
-  async evaluate(policyEvaluation: PolicyEvaluation): Promise<PolicyResult> {
-    return this.post(
-      {
-        path: `/api/opa/evaluate`,
-        data: { ...policyEvaluation },
-      },
-      asSystem(),
-    )
-  }
-
-  async retrievePrisonerBalances(prisonerNumber: string): Promise<EnrichedPrisoner> {
+  async retrievePrisonerBalances(prisonerNumber: string): Promise<BalanceResponse> {
     return this.get(
       {
-        path: `/api/prisoner-enrichment/${prisonerNumber}`,
-      },
-      asSystem(),
-    )
-  }
-
-  async completePayment(cartId: string, paymentRequest: PaymentRequest): Promise<CompleteCartResponse> {
-    return this.post(
-      {
-        path: `/api/carts/${cartId}/checkout`,
-        data: { ...paymentRequest },
+        path: PATHS.RETRIEVE_PRISONER_BALANCES.replace(':prisonNumber', prisonerNumber),
       },
       asSystem(),
     )
