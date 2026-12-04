@@ -13,6 +13,7 @@ import {
   PaymentRequest,
   PolicyEvaluation,
   PolicyResult,
+  PreviousOrdersResponse,
   ProductCategoriesResponse,
   ProductsRequest,
   ProductsResponse,
@@ -122,6 +123,15 @@ export default class DigitalCanteenApiClient extends RestClient {
       {
         path: PATHS.PRODUCTS,
         query: { prisonId, limit, offset, ...(categoryId && { categoryId }) },
+      },
+      asSystem(),
+    )
+  }
+
+  async getPreviousOrders(prisonerNumber: string): Promise<PreviousOrdersResponse> {
+    return this.get(
+      {
+        path: PATHS.PREVIOUS_ORDERS.replace(':prisonerNumber', encodeURIComponent(prisonerNumber)),
       },
       asSystem(),
     )

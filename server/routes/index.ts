@@ -7,8 +7,14 @@ import staffCanteenRoutes from './staff-canteen-landing'
 import { PATHS } from '../constants/paths'
 import { requirePortal } from '../middleware/setUpPortals'
 import productDetailsPage from './product-details-page'
+import previousOrdersRoutes from './previous-orders'
 
-export default function routes({ auditService, telemetryService, productCatalogueService }: Services): Router {
+export default function routes({
+  auditService,
+  telemetryService,
+  productCatalogueService,
+  previousOrdersService,
+}: Services): Router {
   const router = Router()
 
   router.get('/', async (req, res, _next) => {
@@ -19,6 +25,7 @@ export default function routes({ auditService, telemetryService, productCatalogu
   canteenRoutes(router, auditService, telemetryService, productCatalogueService)
   basketRoutes(router)
   productDetailsPage(router, auditService, telemetryService)
+  previousOrdersRoutes(router, auditService, telemetryService, previousOrdersService)
 
   // Staff portal routes
   staffCanteenRoutes(router, auditService, telemetryService, requirePortal('staff'))

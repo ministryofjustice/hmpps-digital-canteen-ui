@@ -1,6 +1,6 @@
 {% extends "../partials/layout.njk" %}
 {% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
-{%- from "moj/components/sub-navigation/macro.njk" import mojSubNavigation -%}
+{% from "../components/canteen-navigation.njk" import canteenNavigation %}
 {%- from "moj/components/search/macro.njk" import mojSearch -%}
 {%- from "moj/components/side-navigation/macro.njk" import mojSideNavigation -%}
 {% from "govuk/components/pagination/macro.njk" import govukPagination %}
@@ -19,20 +19,7 @@
   <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
 
 
-{{ mojSubNavigation({
-  label: "Sub navigation",
-  items: [{
-    html: "<strong>Shop Canteen</strong>",
-    href: "#1",
-    active: true
-  }, {
-    html: "<strong>Current order</strong>",
-    href: "#2"
-  }, {
-    html: "<strong>Previous orders</strong>",
-    href: "#3"
-  }]
-}) }}
+{{ canteenNavigation("shop") }}
 
 <div class="order-summary">
   <div class="summary-card">

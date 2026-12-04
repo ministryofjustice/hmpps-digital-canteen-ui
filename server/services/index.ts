@@ -4,6 +4,7 @@ import CanteenService from './canteenService'
 import TelemetryService from './telemetryService'
 import MedusaBasketService from './medusaBasketService'
 import ProductCatalogueService from './productCatalogueService'
+import PreviousOrdersService from './previousOrdersService'
 
 export const services = () => {
   const { applicationInfo, hmppsAuditClient, digitalCanteenApiClient } = dataAccess()
@@ -15,6 +16,7 @@ export const services = () => {
     canteenService: new CanteenService(digitalCanteenApiClient),
     medusaBasketService: new MedusaBasketService(digitalCanteenApiClient),
     productCatalogueService: new ProductCatalogueService(digitalCanteenApiClient),
+    previousOrdersService: new PreviousOrdersService(digitalCanteenApiClient),
   }
 }
 

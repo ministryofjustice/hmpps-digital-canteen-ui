@@ -1,0 +1,12 @@
+{
+  "orders": [
+    { "id": "order_01MOCK0001", "reference": "CAN-1001", "orderDate": "2026-04-01T09:30:00Z", "status": "DELIVERED" },
+    { "id": "order_01MOCK0002", "reference": "CAN-1002", "orderDate": "2026-04-05T14:10:00Z", "status": "DELIVERED" },
+    { "id": "order_01MOCK0003", "reference": "CAN-1003", "orderDate": "2026-04-06T11:45:00Z", "status": "CANCELLED" },
+    { "id": "order_01MOCK0004", "reference": "CAN-1004", "orderDate": "2026-04-07T10:05:00Z", "status": "DELIVERED" },
+    { "id": "order_01MOCK0005", "reference": "CAN-1005", "orderDate": "2026-04-14T16:20:00Z", "status": "DELIVERED" },
+    { "id": "order_01MOCK0006", "reference": "CAN-1006", "orderDate": "2026-04-15T08:55:00Z", "status": "DELIVERED" },
+    { "id": "order_01MOCK0007", "reference": "CAN-1007", "orderDate": "2026-04-22T09:15:00Z", "status": "IN_PROGRESS" },
+    { "id": "order_01MOCK0008", "reference": "CAN-1008", "orderDate": "2026-04-22T15:40:00Z", "status": "IN_PROGRESS" }
+  ]
+}
