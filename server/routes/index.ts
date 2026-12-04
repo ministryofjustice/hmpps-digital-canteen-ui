@@ -7,6 +7,7 @@ import { PATHS } from '../constants/paths'
 import { requirePortal } from '../middleware/setUpPortals'
 import productDetailsPage from './product-details-page'
 import reviewOrderRoute from './review-order'
+import UpdateBasket from './update-basket'
 
 export default function routes({ auditService, telemetryService }: Services): Router {
   const router = Router()
@@ -19,6 +20,7 @@ export default function routes({ auditService, telemetryService }: Services): Ro
   canteenRoutes(router, auditService, telemetryService)
   productDetailsPage(router, auditService, telemetryService)
   reviewOrderRoute(router, auditService, telemetryService)
+  UpdateBasket(router)
 
   // Staff portal routes
   staffCanteenRoutes(router, auditService, telemetryService, requirePortal('staff'))

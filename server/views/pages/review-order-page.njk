@@ -37,7 +37,7 @@
 {% block content %}
   <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
 
- {{ showBasketItems({basketItems: basketItems, userName: userName}) }}
+ {{ showBasketItems({basketItems: basketItems, userName: userName, csrfToken: csrfToken, returnUrl: "/canteen/review-order"}) }}
 
 <h3 class="govuk-heading-m govuk-!-margin-bottom-2">
          Review your order details
@@ -84,5 +84,4 @@
       href: '/canteen'
     }) }}
   </div>
-  <script src="{{ '/assets/js/updateProductQuantity.js' | assetMap }}"></script>
 {% endblock %}

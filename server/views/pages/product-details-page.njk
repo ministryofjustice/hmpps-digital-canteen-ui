@@ -21,7 +21,7 @@
                     href: "/"
                   },
                   {
-                    text: productDetails.productName,
+                    text: productDetails.name,
                     href: undefined
                   }
                 ]
@@ -81,19 +81,21 @@
          <div class="product-details">
 
        <h2 class="govuk-heading-l govuk-!-margin-bottom-2">
-         {{ productDetails.productName }}
+         {{ productDetails.name }}
        </h2>
 
        <p class="govuk-body" style="font-size: 18px;">
-         {{ productDetails.productDescription }}
+         {{ productDetails.description }}
        </p>
 
        <p class="govuk-heading-l govuk-!-font-weight-bold govuk-!-margin-bottom-5">
-         £{{ productDetails.productPrice }}
+         £{{ productDetails.price }}
        </p>
        {{ quantitySelector({
-        inBasket: false,
-        quantity: 0
+         variantId: productDetails.id,
+         quantity: productDetails.quantity,
+         csrfToken: csrfToken,
+         returnUrl: "/canteen/product/" + productDetails.id
        }) }}
      </div>
    </div>
@@ -128,5 +130,4 @@
          </div>
    </div>
 </div>
- <script src="{{ '/assets/js/updateProductQuantity.js' | assetMap }}"></script>
 {% endblock %}
