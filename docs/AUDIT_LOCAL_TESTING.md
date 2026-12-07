@@ -196,8 +196,8 @@ Expected output (from a real run, 9 Nov 2026):
 
 ```
 == hmpps-prisoner-audit-queue
-{"who":"G3682UE","subjectId":"G3682UE","subjectType":"PRISONER_ID","correlationId":"74b0967e-…","what":"VIEW_CANTEEN_LANDING_ATTEMPT","service":"hmpps-digital-canteen-ui","when":"2026-11-09T14:47:08.528Z"}
-{"who":"G3682UE","subjectId":"G3682UE","subjectType":"PRISONER_ID","correlationId":"74b0967e-…","what":"VIEW_CANTEEN_LANDING_SUCCESS","service":"hmpps-digital-canteen-ui","when":"2026-11-09T14:47:08.572Z"}
+{"who":"G3682UE","subjectId":"G3682UE","subjectType":"PRISONER_ID","correlationId":"74b0967e-…","what":"VIEW_CANTEEN_HOME_PAGE_ATTEMPT","service":"hmpps-digital-canteen-ui","when":"2026-11-09T14:47:08.528Z"}
+{"who":"G3682UE","subjectId":"G3682UE","subjectType":"PRISONER_ID","correlationId":"74b0967e-…","what":"VIEW_CANTEEN_HOME_PAGE_SUCCESS","service":"hmpps-digital-canteen-ui","when":"2026-11-09T14:47:08.572Z"}
 == hmpps-audit-queue
 {"who":"DEV_STAFF","subjectId":"NONE","subjectType":"NOT_APPLICABLE","correlationId":"b852d3d7-…","what":"VIEW_STAFF_CANTEEN_LANDING_ATTEMPT","service":"hmpps-digital-canteen-ui","when":"2026-11-09T14:47:08.591Z"}
 {"who":"DEV_STAFF","subjectId":"NONE","subjectType":"NOT_APPLICABLE","correlationId":"b852d3d7-…","what":"VIEW_STAFF_CANTEEN_LANDING_SUCCESS","service":"hmpps-digital-canteen-ui","when":"2026-11-09T14:47:08.614Z"}

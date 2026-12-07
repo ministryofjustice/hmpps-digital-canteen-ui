@@ -23,7 +23,7 @@ Every event has:
 | Field | Value |
 |---|---|
 | `who` | The user's username. For prisoners, Launchpad sets this to the `sub` of their ID token, expected to be their prisoner number |
-| `what` | `<ACTION>_<TARGET>_<OUTCOME>`, e.g. `VIEW_CANTEEN_LANDING_ATTEMPT`, `CREATE_ORDER_SUCCESS` |
+| `what` | `<ACTION>_<TARGET>_<OUTCOME>`, e.g. `VIEW_CANTEEN_HOME_PAGE_ATTEMPT`, `CREATE_ORDER_SUCCESS` |
 | `subjectId`, `subjectType` | Who or what the action is about (see [Choosing the subject](#choosing-the-subject)) |
 | `correlationId` | The request ID, the same for the attempt and the outcome |
 | `operationId` | The Application Insights operation ID, when Application Insights is running |

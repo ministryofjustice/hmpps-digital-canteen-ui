@@ -11,7 +11,7 @@ const auditService = new AuditService(null) as jest.Mocked<AuditService>
 const prisoner = { authSource: 'prisoner-auth', userId: 'A1234BC', username: 'A1234BC' } as HmppsUser
 const staff = { authSource: 'nomis', userId: '1234', username: 'STAFF_USER' } as HmppsUser
 
-const pageView: AuditedRequest = { action: AuditAction.VIEW, target: Page.CANTEEN_LANDING }
+const pageView: AuditedRequest = { action: AuditAction.VIEW, target: Page.CANTEEN_HOME_PAGE }
 const prisonerEvent = { who: 'A1234BC', subjectId: 'A1234BC', subjectType: SubjectType.PRISONER_ID }
 
 describe('auditMiddleware', () => {
@@ -48,7 +48,7 @@ describe('auditMiddleware', () => {
 
       expect(auditService.logEvent).toHaveBeenCalledWith(
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.ATTEMPT,
         { ...prisonerEvent, correlationId: 'request-id', details: undefined },
         AuditedUserGroup.PRISONER,
@@ -61,7 +61,7 @@ describe('auditMiddleware', () => {
 
       expect(auditService.logEvent).toHaveBeenCalledWith(
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.ATTEMPT,
         {
           who: 'STAFF_USER',
@@ -86,7 +86,7 @@ describe('auditMiddleware', () => {
 
       expect(auditService.logEvent).toHaveBeenCalledWith(
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.ATTEMPT,
         expect.objectContaining({ who: 'STAFF_USER', subjectId: 'G1234HI', subjectType: SubjectType.PRISONER_ID }),
         AuditedUserGroup.STAFF,
@@ -101,7 +101,7 @@ describe('auditMiddleware', () => {
 
       expect(auditService.logEvent).toHaveBeenLastCalledWith(
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.SUCCESS,
         { ...prisonerEvent, correlationId: 'request-id', details: undefined },
         AuditedUserGroup.PRISONER,
@@ -114,7 +114,7 @@ describe('auditMiddleware', () => {
 
       expect(auditService.logEvent).toHaveBeenLastCalledWith(
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.FAILURE,
         {
           ...prisonerEvent,
@@ -131,7 +131,7 @@ describe('auditMiddleware', () => {
 
       expect(auditService.logEvent).toHaveBeenLastCalledWith(
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.FAILURE,
         expect.objectContaining({ details: { failureReason: 'Connection closed before the response was sent' } }),
         AuditedUserGroup.PRISONER,
@@ -146,7 +146,7 @@ describe('auditMiddleware', () => {
 
       expect(auditService.logEvent).toHaveBeenLastCalledWith(
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.FAILURE,
         { ...prisonerEvent, correlationId: 'request-id', details: { failureReason: 'API unavailable' } },
         AuditedUserGroup.PRISONER,

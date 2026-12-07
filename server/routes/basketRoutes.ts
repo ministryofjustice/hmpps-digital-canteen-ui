@@ -6,7 +6,7 @@ import auditMiddleware, { AuditedRequest } from '../middleware/auditMiddleware'
 import { PATHS } from '../constants/paths'
 
 /**
- * Basket actions submitted from the canteen landing page. They are not pages, so are not added with route(), but
+ * Basket actions submitted from the canteen pages. They are not pages, so are not added with route(), but
  * each is still audited, e.g. CREATE_BASKET_ITEM_*
  */
 export default function basketRoutes(

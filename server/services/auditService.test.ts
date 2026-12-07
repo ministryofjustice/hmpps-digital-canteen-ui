@@ -61,8 +61,8 @@ describe('Audit service', () => {
 
   describe('logEvent', () => {
     it.each([
-      [AuditAction.VIEW, Page.CANTEEN_LANDING, AuditOutcome.ATTEMPT, 'VIEW_CANTEEN_LANDING_ATTEMPT'],
-      [AuditAction.VIEW, Page.CANTEEN_LANDING, AuditOutcome.SUCCESS, 'VIEW_CANTEEN_LANDING_SUCCESS'],
+      [AuditAction.VIEW, Page.CANTEEN_HOME_PAGE, AuditOutcome.ATTEMPT, 'VIEW_CANTEEN_HOME_PAGE_ATTEMPT'],
+      [AuditAction.VIEW, Page.CANTEEN_HOME_PAGE, AuditOutcome.SUCCESS, 'VIEW_CANTEEN_HOME_PAGE_SUCCESS'],
       [AuditAction.SEARCH, 'PRISONER', AuditOutcome.ATTEMPT, 'SEARCH_PRISONER_ATTEMPT'],
       [AuditAction.CREATE, 'ORDER', AuditOutcome.SUCCESS, 'CREATE_ORDER_SUCCESS'],
       [AuditAction.EDIT, 'ORDER', AuditOutcome.FAILURE, 'EDIT_ORDER_FAILURE'],

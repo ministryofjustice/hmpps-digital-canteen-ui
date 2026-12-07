@@ -151,7 +151,7 @@ with `who` = your username.
    (test: `digital-canteen-ui-test.hmpps.service.justice.gov.uk`).
 3. The log shows two more `HMPPS Audit SQS message sent (<message id>)` lines.
 
-These are `VIEW_CANTEEN_LANDING_ATTEMPT` and `VIEW_CANTEEN_LANDING_SUCCESS`, sent to the **prisoner** queue with
+These are `VIEW_CANTEEN_HOME_PAGE_ATTEMPT` and `VIEW_CANTEEN_HOME_PAGE_SUCCESS`, sent to the **prisoner** queue with
 `who` and `subjectId` = the prisoner's username.
 
 > **Check this value.** Launchpad sets a prisoner's username to the `sub` of their ID token. The audit standard needs

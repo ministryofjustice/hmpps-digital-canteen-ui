@@ -9,19 +9,13 @@ import AuditService, {
   SubjectType,
 } from '../../services/auditService'
 import TelemetryService from '../../services/telemetryService'
-import CanteenService from '../../services/canteenService'
-import MedusaBasketService from '../../services/medusaBasketService'
 import { HmppsUser } from '../../interfaces/hmppsUser'
 
 jest.mock('../../services/auditService')
 jest.mock('../../services/telemetryService')
-jest.mock('../../services/canteenService')
-jest.mock('../../services/medusaBasketService')
 
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 const telemetryService = new TelemetryService() as jest.Mocked<TelemetryService>
-const canteenService = new CanteenService(null) as jest.Mocked<CanteenService>
-const medusaBasketService = new MedusaBasketService(null) as jest.Mocked<MedusaBasketService>
 
 // As Launchpad signs prisoners in: username and userId are the ID token sub (the prisoner number), displayName their name
 const prisonerUser = {
@@ -38,32 +32,21 @@ const appFor = (signedInUser: HmppsUser): Express =>
     services: {
       auditService,
       telemetryService,
-      canteenService,
-      medusaBasketService,
     },
     userSupplier: () => signedInUser,
   })
-
-beforeEach(() => {
-  medusaBasketService.retrieveCurrentBasket.mockResolvedValue({
-    cartId: 'cart-1',
-    items: [] as never,
-    itemCount: 0,
-    allItemsTotal: 0,
-  })
-})
 
 afterEach(() => {
   jest.resetAllMocks()
 })
 
 describe('GET /canteen', () => {
-  it("renders the landing page with the prisoner's name, not their prisoner number", async () => {
+  it("renders the home page with the prisoner's name, not their prisoner number", async () => {
     const res = await request(appFor(prisonerUser)).get('/canteen').expect(200)
 
     expect(res.text).toContain('John Smith&#39;s Canteen')
     expect(res.text).not.toContain('A1234BC&#39;s Canteen')
-    expect(telemetryService.trackEvent).toHaveBeenCalledWith('CANTEEN_LANDING', expect.anything(), {
+    expect(telemetryService.trackEvent).toHaveBeenCalledWith('CANTEEN_HOME_PAGE', expect.anything(), {
       prisonCode: 'HEI',
     })
   })
@@ -92,7 +75,7 @@ describe('GET /canteen', () => {
       expect(auditService.logEvent).toHaveBeenNthCalledWith(
         1,
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.ATTEMPT,
         expectedEventDetails,
         expectedUserGroup,
@@ -100,7 +83,7 @@ describe('GET /canteen', () => {
       expect(auditService.logEvent).toHaveBeenNthCalledWith(
         2,
         AuditAction.VIEW,
-        Page.CANTEEN_LANDING,
+        Page.CANTEEN_HOME_PAGE,
         AuditOutcome.SUCCESS,
         expectedEventDetails,
         expectedUserGroup,
@@ -118,7 +101,7 @@ describe('GET /canteen', () => {
     expect(auditService.logEvent).toHaveBeenCalledTimes(2)
     expect(auditService.logEvent).toHaveBeenLastCalledWith(
       AuditAction.VIEW,
-      Page.CANTEEN_LANDING,
+      Page.CANTEEN_HOME_PAGE,
       AuditOutcome.FAILURE,
       expect.objectContaining({ details: { failureReason: 'Telemetry failed' } }),
       AuditedUserGroup.PRISONER,

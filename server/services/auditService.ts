@@ -2,7 +2,8 @@ import { trace } from '@ministryofjustice/hmpps-azure-telemetry'
 import HmppsAuditClient, { AuditEvent } from '../data/hmppsAuditClient'
 
 export enum Page {
-  CANTEEN_LANDING = 'CANTEEN_LANDING',
+  CANTEEN_HOME_PAGE = 'CANTEEN_HOME_PAGE',
+  PRODUCT_DETAILS_PAGE = 'PRODUCT_DETAILS_PAGE',
   STAFF_CANTEEN_LANDING = 'STAFF_CANTEEN_LANDING',
 }
 
@@ -78,7 +79,7 @@ export default class AuditService {
     await this.clientFor(userGroup).sendMessage({ operationId: currentOperationId(), ...event }, false)
   }
 
-  // Audits an action, e.g. VIEW_CANTEEN_LANDING_ATTEMPT or CREATE_ORDER_SUCCESS
+  // Audits an action, e.g. VIEW_CANTEEN_HOME_PAGE_ATTEMPT or CREATE_ORDER_SUCCESS
   async logEvent(
     action: AuditAction,
     target: string,
