@@ -1,14 +1,14 @@
 import type { Express } from 'express'
 import request from 'supertest'
-import { appWithAllRoutes, user } from './testutils/appSetup'
-import AuditService from '../services/auditService'
-import TelemetryService from '../services/telemetryService'
-import ProductCatalogueService, { ProductCatalogueClient } from '../services/productCatalogueService'
-import digitalCanteenApiMocks from '../data/mocks/digitalCanteenApiMocks'
-import { HmppsUser } from '../interfaces/hmppsUser'
+import { appWithAllRoutes, user } from '../testutils/appSetup'
+import AuditService from '../../services/auditService'
+import TelemetryService from '../../services/telemetryService'
+import ProductCatalogueService, { ProductCatalogueClient } from '../../services/productCatalogueService'
+import digitalCanteenApiMocks from '../../data/mocks/digitalCanteenApiMocks'
+import { HmppsUser } from '../../interfaces/hmppsUser'
 
-jest.mock('../services/auditService')
-jest.mock('../services/telemetryService')
+jest.mock('../../services/auditService')
+jest.mock('../../services/telemetryService')
 
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 const telemetryService = new TelemetryService() as jest.Mocked<TelemetryService>
@@ -19,7 +19,7 @@ const mockProductCatalogueClient = (): ProductCatalogueClient => ({
 })
 const productCatalogueService = new ProductCatalogueService(mockProductCatalogueClient())
 
-const prisonerUser = { ...user, idToken: { name: 'John Smith' } } as unknown as HmppsUser
+const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
 
 let app: Express
 

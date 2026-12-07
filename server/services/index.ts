@@ -7,11 +7,11 @@ import ProductCatalogueService from './productCatalogueService'
 import PreviousOrdersService from './previousOrdersService'
 
 export const services = () => {
-  const { applicationInfo, hmppsAuditClient, digitalCanteenApiClient } = dataAccess()
+  const { applicationInfo, hmppsAuditClients, digitalCanteenApiClient } = dataAccess()
 
   return {
     applicationInfo,
-    auditService: new AuditService(hmppsAuditClient),
+    auditService: new AuditService(hmppsAuditClients),
     telemetryService: new TelemetryService(),
     canteenService: new CanteenService(digitalCanteenApiClient),
     medusaBasketService: new MedusaBasketService(digitalCanteenApiClient),

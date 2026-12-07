@@ -1,7 +1,7 @@
 import type { Express } from 'express'
 import request from 'supertest'
 import { appWithAllRoutes, user } from './testutils/appSetup'
-import AuditService from '../services/auditService'
+import AuditService, { AuditAction, AuditedUserGroup, AuditOutcome } from '../services/auditService'
 import TelemetryService from '../services/telemetryService'
 import ProductCatalogueService from '../services/productCatalogueService'
 import digitalCanteenApiMocks from '../data/mocks/digitalCanteenApiMocks'
@@ -11,17 +11,19 @@ import { safeReturnTo } from './basket'
 jest.mock('../services/auditService')
 jest.mock('../services/telemetryService')
 
-const prisonerUser = { ...user, idToken: { name: 'John Smith' } } as unknown as HmppsUser
+const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
 
 const stamp = { variantId: 'variant_10p-postage-stamp', title: '10p Postage Stamp', unitPricePence: '10' }
 const firstClass = { variantId: 'variant_1st-class-stamp', title: '1st Class Stamp', unitPricePence: '63' }
+
+const auditService = new AuditService(null) as jest.Mocked<AuditService>
 
 let app: Express
 
 beforeEach(() => {
   app = appWithAllRoutes({
     services: {
-      auditService: new AuditService(null) as jest.Mocked<AuditService>,
+      auditService,
       telemetryService: new TelemetryService() as jest.Mocked<TelemetryService>,
       productCatalogueService: new ProductCatalogueService({
         getProductCategories: digitalCanteenApiMocks.getProductCategories.mock,
@@ -164,6 +166,62 @@ describe('POST /canteen/basket', () => {
       await agent.post('/canteen/basket').type('form').send(body).expect(400)
 
       expect(basketCard((await agent.get('/canteen')).text)).toEqual('Basket total (0 items) £ 0.00')
+    })
+  })
+
+  describe('auditing', () => {
+    afterEach(() => {
+      auditService.logEvent.mockReset()
+    })
+
+    it('audits each change as EDIT_BASKET_ITEM, with the old and new quantity', async () => {
+      const agent = browser()
+      await agent
+        .post('/canteen/basket')
+        .type('form')
+        .send({ ...stamp, change: 'add' })
+      auditService.logEvent.mockReset()
+
+      await agent
+        .post('/canteen/basket')
+        .type('form')
+        .send({ ...stamp, change: 'increase' })
+        .expect(303)
+
+      expect(auditService.logEvent.mock.calls).toEqual([
+        [
+          AuditAction.EDIT,
+          'BASKET_ITEM',
+          AuditOutcome.ATTEMPT,
+          expect.objectContaining({ details: { entityId: stamp.variantId } }),
+          AuditedUserGroup.STAFF,
+        ],
+        [
+          AuditAction.EDIT,
+          'BASKET_ITEM',
+          AuditOutcome.SUCCESS,
+          expect.objectContaining({
+            details: { entityId: stamp.variantId, changes: [{ field: 'quantity', oldValue: 1, newValue: 2 }] },
+          }),
+          AuditedUserGroup.STAFF,
+        ],
+      ])
+    })
+
+    it('audits an invalid change as a failure', async () => {
+      await browser()
+        .post('/canteen/basket')
+        .type('form')
+        .send({ ...stamp, change: 'remove-all' })
+        .expect(400)
+
+      expect(auditService.logEvent).toHaveBeenLastCalledWith(
+        AuditAction.EDIT,
+        'BASKET_ITEM',
+        AuditOutcome.FAILURE,
+        expect.objectContaining({ details: { entityId: stamp.variantId, failureReason: 'Invalid basket change' } }),
+        AuditedUserGroup.STAFF,
+      )
     })
   })
 })

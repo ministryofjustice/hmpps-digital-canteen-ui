@@ -1,35 +1,30 @@
-import { Router } from 'express'
+import { Request, Response } from 'express'
 import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
-import AuditService, { Page } from '../services/auditService'
-import { PATHS } from '../constants/paths'
-import TelemetryService from '../services/telemetryService'
-import PreviousOrdersService, { PreviousOrderRow } from '../services/previousOrdersService'
-import logger from '../../logger'
+import { Page } from '../../services/auditService'
+import TelemetryService from '../../services/telemetryService'
+import PreviousOrdersService, { PreviousOrderRow } from '../../services/previousOrdersService'
+import logger from '../../../logger'
+import { PageHandler } from '../interfaces/pageHandler'
 
-export default function previousOrdersRoutes(
-  router: Router,
-  auditService: AuditService,
-  telemetryService: TelemetryService,
-  previousOrdersService: PreviousOrdersService,
-): Router {
-  router.get(PATHS.PREVIOUS_ORDERS_PAGE, async (req, res, _next) => {
-    await auditService.logPageView(Page.PREVIOUS_ORDERS_PAGE, {
-      who: res.locals.user.username,
-      correlationId: req.id,
-    })
+export default class PreviousOrdersPageHandler implements PageHandler {
+  constructor(
+    private readonly telemetryService: TelemetryService,
+    private readonly previousOrdersService: PreviousOrdersService,
+  ) {}
 
+  public PAGE_NAME = Page.PREVIOUS_ORDERS_PAGE
+
+  GET = async (req: Request, res: Response) => {
     const user = req.user as LaunchpadUser
-    telemetryService.trackEvent('PREVIOUS_ORDERS_PAGE', user, {
+    this.telemetryService.trackEvent('PREVIOUS_ORDERS_PAGE', user, {
       prisonCode: user.establishment.agency_id,
     })
 
     return res.render('pages/previous-orders-page', {
-      userName: user.idToken.name,
-      ...(await loadPreviousOrders(previousOrdersService, user.userId)),
+      userName: res.locals.user.displayName,
+      ...(await loadPreviousOrders(this.previousOrdersService, user.userId)),
     })
-  })
-
-  return router
+  }
 }
 
 /**

@@ -1,15 +1,15 @@
 import request from 'supertest'
-import { appWithAllRoutes, user } from './testutils/appSetup'
-import AuditService from '../services/auditService'
-import TelemetryService from '../services/telemetryService'
-import PreviousOrdersService, { PreviousOrdersClient } from '../services/previousOrdersService'
-import digitalCanteenApiMocks from '../data/mocks/digitalCanteenApiMocks'
-import { HmppsUser } from '../interfaces/hmppsUser'
+import { appWithAllRoutes, user } from '../testutils/appSetup'
+import AuditService from '../../services/auditService'
+import TelemetryService from '../../services/telemetryService'
+import PreviousOrdersService, { PreviousOrdersClient } from '../../services/previousOrdersService'
+import digitalCanteenApiMocks from '../../data/mocks/digitalCanteenApiMocks'
+import { HmppsUser } from '../../interfaces/hmppsUser'
 
-jest.mock('../services/auditService')
-jest.mock('../services/telemetryService')
+jest.mock('../../services/auditService')
+jest.mock('../../services/telemetryService')
 
-const prisonerUser = { ...user, idToken: { name: 'John Smith' } } as unknown as HmppsUser
+const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
 
 // The mock API responses' previous orders (8 orders), so the tests use the same data as dev
 const mockOrdersClient: PreviousOrdersClient = { getPreviousOrders: digitalCanteenApiMocks.getPreviousOrders.mock }

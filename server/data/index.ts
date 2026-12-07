@@ -31,7 +31,10 @@ export const dataAccess = () => {
       digitalCanteenApiMocks,
       config.mocks,
     ),
-    hmppsAuditClient: new HmppsAuditClient(config.sqs.audit),
+    hmppsAuditClients: {
+      staff: new HmppsAuditClient(config.sqs.audit.staff),
+      prisoner: new HmppsAuditClient(config.sqs.audit.prisoner),
+    },
   }
 }
 
