@@ -1,6 +1,8 @@
-import { Router } from 'express'
+import { RequestHandler, Router } from 'express'
 import createError from 'http-errors'
 import { PATHS } from '../constants/paths'
+import AuditService, { AuditAction } from '../services/auditService'
+import auditMiddleware from '../middleware/auditMiddleware'
 import {
   BASKET_ACTIONS,
   BasketAction,
@@ -61,18 +63,27 @@ const parseBasketChange = (body: Record<string, unknown>): BasketChange | undefi
 /**
  * Adding a product to the basket, and changing its quantity, from the product cards on the Canteen home page.
  * A form post: the browser returns to the card. With JavaScript, the page asks for JSON instead, and replaces the card's
- * control with the returned HTML, so the page doesn't reload
+ * control with the returned HTML, so the page doesn't reload.
+ * Not a page, so not added with route(), but each change is still audited as EDIT_BASKET_ITEM_*, with the quantity
  */
-export default function basketRoutes(router: Router): Router {
-  router.post(PATHS.BASKET, (req, res, next) => {
+export default function basketRoutes(router: Router, auditService: AuditService): Router {
+  const { logAttempt, logError } = auditMiddleware(auditService, {
+    action: AuditAction.EDIT,
+    target: 'BASKET_ITEM',
+    details: req => (typeof req.body?.variantId === 'string' ? { entityId: req.body.variantId } : {}),
+  })
+
+  const changeBasket: RequestHandler = (req, res, next) => {
     const basketChange = parseBasketChange(req.body)
     if (!basketChange) {
       return next(createError(400, 'Invalid basket change'))
     }
 
     const { change, ...product } = basketChange
+    const previousQuantity = quantityOf(req.session.basket, product.variantId)
     req.session.basket = changeQuantity(req.session.basket, product, change)
     const quantity = quantityOf(req.session.basket, product.variantId)
+    res.locals.auditDetails = { changes: [{ field: 'quantity', oldValue: previousQuantity, newValue: quantity }] }
     const returnTo = safeReturnTo(req.body.returnTo)
 
     if (req.accepts(['html', 'json']) !== 'json') {
@@ -87,7 +98,9 @@ export default function basketRoutes(router: Router): Router {
           ? next(error)
           : res.json({ html, quantity, title: product.title, basket: basketSummary(req.session.basket) }),
     )
-  })
+  }
+
+  router.post(PATHS.BASKET, logAttempt, changeBasket, logError)
 
   return router
 }

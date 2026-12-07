@@ -1,36 +1,32 @@
-import { Router } from 'express'
+import { Request, Response } from 'express'
 import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
-import AuditService, { Page } from '../services/auditService'
-import { PATHS } from '../constants/paths'
-import TelemetryService from '../services/telemetryService'
+import { Page } from '../../services/auditService'
+import TelemetryService from '../../services/telemetryService'
 import ProductCatalogueService, {
   canteenHref,
   ProductCatalogue,
   ProductCatalogueRequest,
-} from '../services/productCatalogueService'
-import buildPagination, { GovukPagination } from '../utils/pagination'
-import logger from '../../logger'
-import { basketSummary, MAX_QUANTITY, quantityOf, SessionBasket } from '../services/sessionBasket'
+} from '../../services/productCatalogueService'
+import buildPagination, { GovukPagination } from '../../utils/pagination'
+import logger from '../../../logger'
+import { basketSummary, MAX_QUANTITY, quantityOf, SessionBasket } from '../../services/sessionBasket'
+import { PageHandler } from '../interfaces/pageHandler'
 
-export default function canteenRoutes(
-  router: Router,
-  auditService: AuditService,
-  telemetryService: TelemetryService,
-  productCatalogueService: ProductCatalogueService,
-): Router {
-  router.get(PATHS.LANDING_PAGE, async (req, res, _next) => {
-    await auditService.logPageView(Page.CANTEEN_HOME_PAGE, {
-      who: res.locals.user.username,
-      correlationId: req.id,
-    })
+export default class CanteenHomePageHandler implements PageHandler {
+  constructor(
+    private readonly telemetryService: TelemetryService,
+    private readonly productCatalogueService: ProductCatalogueService,
+  ) {}
 
+  public PAGE_NAME = Page.CANTEEN_HOME_PAGE
+
+  GET = async (req: Request, res: Response) => {
     const user = req.user as LaunchpadUser
-    const userName = user.idToken.name
-    telemetryService.trackEvent('CANTEEN_HOME_PAGE', user, {
+    this.telemetryService.trackEvent('CANTEEN_HOME_PAGE', user, {
       prisonCode: user.establishment.agency_id,
     })
 
-    const catalogue = await loadProductCatalogue(productCatalogueService, {
+    const catalogue = await loadProductCatalogue(this.productCatalogueService, {
       prisonId: user.establishment.agency_id,
       category: typeof req.query.category === 'string' ? req.query.category : undefined,
       page: Number.parseInt(req.query.page as string, 10) || 1,
@@ -43,7 +39,7 @@ export default function canteenRoutes(
     }
 
     return res.render('pages/canteen-home-page', {
-      userName,
+      userName: res.locals.user.displayName,
       basket: basketSummary(req.session.basket),
       hoursRemaining: 24,
       spendBalance: '30.00',
@@ -52,9 +48,7 @@ export default function canteenRoutes(
       // Where the basket controls return to after a change: this page, with its category and page
       returnTo: req.originalUrl,
     })
-  })
-
-  return router
+  }
 }
 
 // Each product's quantity in the basket, for its basket control
