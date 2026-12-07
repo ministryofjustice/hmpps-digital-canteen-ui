@@ -8,6 +8,7 @@ import CanteenHomePageHandler from './handlers/canteenHomePageHandler'
 import ProductDetailsPageHandler from './handlers/productDetailsPageHandler'
 import StaffCanteenLandingHandler from './handlers/staffCanteenLandingHandler'
 import basketRoutes from './basketRoutes'
+import sessionBasketRoutes from './basket'
 
 export default function routes({
   auditService,
@@ -29,6 +30,7 @@ export default function routes({
   route(PATHS.LANDING_PAGE, new CanteenHomePageHandler(telemetryService, productCatalogueService))
   route(PATHS.PRODUCT_DETAILS_PAGE, new ProductDetailsPageHandler(telemetryService))
   basketRoutes(router, auditService, medusaBasketService)
+  sessionBasketRoutes(router, auditService)
 
   // Staff portal routes
   route(PATHS.STAFF_LANDING_PAGE, new StaffCanteenLandingHandler(telemetryService), requirePortal('staff'))
