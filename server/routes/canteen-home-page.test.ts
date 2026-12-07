@@ -19,7 +19,7 @@ const mockProductCatalogueClient = (): ProductCatalogueClient => ({
 })
 const productCatalogueService = new ProductCatalogueService(mockProductCatalogueClient())
 
-const prisonerUser = { ...user, idToken: { name: 'John Smith' } } as unknown as HmppsUser
+const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
 
 let app: Express
 
