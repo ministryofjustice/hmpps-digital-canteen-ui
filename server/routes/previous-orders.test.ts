@@ -60,11 +60,13 @@ describe('GET /canteen/previous-orders', () => {
   it('shows the Previous orders heading and the column headings', async () => {
     const html = await getPage()
 
-    expect(html).toMatch(/<h2 class="govuk-heading-m">Previous orders<\/h2>/)
+    expect(html).toMatch(/<h2 class="govuk-heading-m" id="previous-orders-heading">Previous orders<\/h2>/)
     const headings = [...html.matchAll(/<th scope="col" class="govuk-table__header[^"]*">([\s\S]*?)<\/th>/g)].map(
       ([, heading]) => textOf(heading),
     )
     expect(headings).toEqual(['Order date', 'Order status', 'Action'])
+    // The table is named by the heading, for screen reader users moving between tables
+    expect(html).toMatch(/<table[^>]*aria-labelledby="previous-orders-heading"/)
   })
 
   it('shows each order, newest first, with its date, status and View button', async () => {
@@ -100,7 +102,7 @@ describe('GET /canteen/previous-orders', () => {
     const html = await getPage({ getPreviousOrders: () => Promise.reject(error) })
 
     expect(textOf(html)).toContain("Previous orders can't be shown at the moment")
-    expect(html).toMatch(/<h2 class="govuk-heading-m">Previous orders<\/h2>/)
+    expect(html).toMatch(/<h2 class="govuk-heading-m" id="previous-orders-heading">Previous orders<\/h2>/)
     expect(html).not.toContain('data-qa="previous-orders"')
   })
 })

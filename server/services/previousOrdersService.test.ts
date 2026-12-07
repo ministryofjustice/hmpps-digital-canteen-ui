@@ -48,6 +48,22 @@ describe('PreviousOrdersService', () => {
     ])
   })
 
+  it("still shows every order when one has a date that can't be read, putting it last", async () => {
+    const client: jest.Mocked<PreviousOrdersClient> = {
+      getPreviousOrders: jest.fn().mockResolvedValue({
+        orders: [
+          order({ id: 'order_1', orderDate: 'not-a-date' }),
+          order({ id: 'order_2', orderDate: '2026-04-01T09:30:00Z' }),
+          order({ id: 'order_3', orderDate: '2026-04-22T09:15:00Z' }),
+        ],
+      }),
+    }
+
+    const rows = await new PreviousOrdersService(client).getPreviousOrders('A1234BC')
+
+    expect(rows.map(row => row.date)).toEqual(['22 April 2026', '1 April 2026', 'Date not known'])
+  })
+
   it("doesn't change the API's order list", async () => {
     const orders = [order({ id: 'order_1' }), order({ id: 'order_2', orderDate: '2026-04-22T09:15:00Z' })]
     const client: jest.Mocked<PreviousOrdersClient> = { getPreviousOrders: jest.fn().mockResolvedValue({ orders }) }

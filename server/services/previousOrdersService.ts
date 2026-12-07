@@ -29,7 +29,17 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London',
 })
 
-export const formatOrderDate = (isoDate: string): string => dateFormat.format(new Date(isoDate))
+// A date that can't be read shows as 'Date not known', rather than stopping every order being shown
+export const formatOrderDate = (isoDate: string): string => {
+  const date = new Date(isoDate)
+  return Number.isNaN(date.getTime()) ? 'Date not known' : dateFormat.format(date)
+}
+
+// Newest first. Orders without a readable date go last
+const orderTime = (order: PreviousOrder): number => {
+  const time = Date.parse(order.orderDate)
+  return Number.isNaN(time) ? -Infinity : time
+}
 
 // A status the UI doesn't know yet is shown as it comes, e.g. NEW_STATUS as New status, rather than failing
 export const formatOrderStatus = (status: string): string =>
@@ -49,6 +59,6 @@ export default class PreviousOrdersService {
   // The prisoner's previous orders, newest first
   async getPreviousOrders(prisonerNumber: string): Promise<PreviousOrderRow[]> {
     const { orders } = await this.previousOrdersClient.getPreviousOrders(prisonerNumber)
-    return [...orders].sort((a, b) => Date.parse(b.orderDate) - Date.parse(a.orderDate)).map(toRow)
+    return [...orders].sort((a, b) => orderTime(b) - orderTime(a) || 0).map(toRow)
   }
 }

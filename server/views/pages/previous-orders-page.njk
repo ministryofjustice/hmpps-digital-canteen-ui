@@ -16,7 +16,7 @@
 
   {{ canteenNavigation("previous-orders") }}
 
-  <h2 class="govuk-heading-m">Previous orders</h2>
+  <h2 class="govuk-heading-m" id="previous-orders-heading">Previous orders</h2>
 
   {% if previousOrdersUnavailable %}
     <div data-qa="previous-orders-unavailable">
@@ -42,7 +42,7 @@
 
     {{ govukTable({
       classes: "app-previous-orders",
-      attributes: { "data-qa": "previous-orders" },
+      attributes: { "data-qa": "previous-orders", "aria-labelledby": "previous-orders-heading" },
       head: [
         { text: "Order date" },
         { text: "Order status" },
