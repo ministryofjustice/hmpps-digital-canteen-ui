@@ -110,6 +110,59 @@ describe('digitalCanteenApiMocks', () => {
     })
   })
 
+  describe('previous order details', () => {
+    it("returns the order, with each product's price and image from the catalogue, and the order total", async () => {
+      const { order } = await mocks.getPreviousOrderDetails.mock('A1234BC', 'order_01MOCK0002')
+
+      expect(order).toEqual({
+        id: 'order_01MOCK0002',
+        reference: 'CAN-1002',
+        orderDate: '2026-04-05T14:10:00Z',
+        status: 'DELIVERED',
+        items: [
+          {
+            id: 'item_order_01MOCK0002_1',
+            title: '1st Class Stamp',
+            productHandle: '1st-class-stamp',
+            description: 'Royal Mail first class stamp',
+            thumbnail: '/assets/images/products/placeholder.svg',
+            quantity: 4,
+            unitPrice: 0.63,
+            total: 2.52,
+          },
+          {
+            id: 'item_order_01MOCK0002_2',
+            title: 'Body Wash 250ml',
+            productHandle: 'body-wash-250ml',
+            description: 'Moisturising body wash',
+            thumbnail: '/assets/images/products/placeholder.svg',
+            quantity: 1,
+            unitPrice: 1.3,
+            total: 1.3,
+          },
+        ],
+        total: 3.82,
+      })
+    })
+
+    it('has the details of every previous order', async () => {
+      const { orders } = await mocks.getPreviousOrders.mock('A1234BC')
+
+      await Promise.all(
+        orders.map(async ({ id }) => {
+          const { order } = await mocks.getPreviousOrderDetails.mock('A1234BC', id)
+          expect(order.items.length).toBeGreaterThan(0)
+        }),
+      )
+    })
+
+    it('responds 404, as the API does, for an order that is not one of the previous orders', async () => {
+      await expect(mocks.getPreviousOrderDetails.mock('A1234BC', 'order_unknown')).rejects.toMatchObject({
+        responseStatus: 404,
+      })
+    })
+  })
+
   describe('basket', () => {
     it('has products from the catalogue, at their prices, with consistent totals', async () => {
       const basket = await mocks.retrieveCurrentBasket.mock({ metadata: { offenderNo: 'A1234BC', cartId: null } })

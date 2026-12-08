@@ -13,6 +13,7 @@ import {
   PaymentRequest,
   PolicyEvaluation,
   PolicyResult,
+  PreviousOrderDetailsResponse,
   PreviousOrdersResponse,
   ProductCategoriesResponse,
   ProductsRequest,
@@ -132,6 +133,19 @@ export default class DigitalCanteenApiClient extends RestClient {
     return this.get(
       {
         path: PATHS.PREVIOUS_ORDERS.replace(':prisonerNumber', encodeURIComponent(prisonerNumber)),
+      },
+      asSystem(),
+    )
+  }
+
+  // One of the prisoner's orders. The API responds 404 if the prisoner has no order with this id
+  async getPreviousOrderDetails(prisonerNumber: string, orderId: string): Promise<PreviousOrderDetailsResponse> {
+    return this.get(
+      {
+        path: PATHS.PREVIOUS_ORDER_DETAILS.replace(':prisonerNumber', encodeURIComponent(prisonerNumber)).replace(
+          ':orderId',
+          encodeURIComponent(orderId),
+        ),
       },
       asSystem(),
     )

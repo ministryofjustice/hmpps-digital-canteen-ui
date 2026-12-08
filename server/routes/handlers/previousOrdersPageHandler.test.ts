@@ -12,7 +12,10 @@ jest.mock('../../services/telemetryService')
 const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
 
 // The mock API responses' previous orders (8 orders), so the tests use the same data as dev
-const mockOrdersClient: PreviousOrdersClient = { getPreviousOrders: digitalCanteenApiMocks.getPreviousOrders.mock }
+const mockOrdersClient: PreviousOrdersClient = {
+  getPreviousOrders: digitalCanteenApiMocks.getPreviousOrders.mock,
+  getPreviousOrderDetails: digitalCanteenApiMocks.getPreviousOrderDetails.mock,
+}
 
 const appWith = (client: PreviousOrdersClient) =>
   appWithAllRoutes({
@@ -89,7 +92,7 @@ describe('GET /canteen/previous-orders', () => {
   })
 
   it('says there are no previous orders when there are none', async () => {
-    const html = await getPage({ getPreviousOrders: async () => ({ orders: [] }) })
+    const html = await getPage({ ...mockOrdersClient, getPreviousOrders: async () => ({ orders: [] }) })
 
     expect(html).toContain('You have no previous orders.')
     expect(html).not.toContain('data-qa="previous-orders"')
@@ -99,7 +102,7 @@ describe('GET /canteen/previous-orders', () => {
     ['the API returns 404', Object.assign(new Error('Not Found'), { responseStatus: 404 })],
     ['the API times out', new Error('Timeout')],
   ])('still shows the page, with a message in place of the orders, when %s', async (_when, error) => {
-    const html = await getPage({ getPreviousOrders: () => Promise.reject(error) })
+    const html = await getPage({ ...mockOrdersClient, getPreviousOrders: () => Promise.reject(error) })
 
     expect(textOf(html)).toContain("Previous orders can't be shown at the moment")
     expect(html).toMatch(/<h2 class="govuk-heading-m" id="previous-orders-heading">Previous orders<\/h2>/)

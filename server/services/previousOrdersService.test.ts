@@ -16,6 +16,7 @@ const order = (overrides: Partial<PreviousOrder>): PreviousOrder => ({
 describe('PreviousOrdersService', () => {
   it("requests the prisoner's orders, and shows them newest first", async () => {
     const client: jest.Mocked<PreviousOrdersClient> = {
+      getPreviousOrderDetails: jest.fn(),
       getPreviousOrders: jest.fn().mockResolvedValue({
         orders: [
           order({ id: 'order_1', orderDate: '2026-04-01T09:30:00Z' }),
@@ -33,6 +34,7 @@ describe('PreviousOrdersService', () => {
 
   it('shows each order with its date, status, reference and link to its details', async () => {
     const client: jest.Mocked<PreviousOrdersClient> = {
+      getPreviousOrderDetails: jest.fn(),
       getPreviousOrders: jest.fn().mockResolvedValue({
         orders: [order({ id: 'order_01MOCK0007', reference: 'CAN-1007', status: 'IN_PROGRESS' })],
       }),
@@ -50,6 +52,7 @@ describe('PreviousOrdersService', () => {
 
   it("still shows every order when one has a date that can't be read, putting it last", async () => {
     const client: jest.Mocked<PreviousOrdersClient> = {
+      getPreviousOrderDetails: jest.fn(),
       getPreviousOrders: jest.fn().mockResolvedValue({
         orders: [
           order({ id: 'order_1', orderDate: 'not-a-date' }),
@@ -66,11 +69,84 @@ describe('PreviousOrdersService', () => {
 
   it("doesn't change the API's order list", async () => {
     const orders = [order({ id: 'order_1' }), order({ id: 'order_2', orderDate: '2026-04-22T09:15:00Z' })]
-    const client: jest.Mocked<PreviousOrdersClient> = { getPreviousOrders: jest.fn().mockResolvedValue({ orders }) }
+    const client: jest.Mocked<PreviousOrdersClient> = {
+      getPreviousOrders: jest.fn().mockResolvedValue({ orders }),
+      getPreviousOrderDetails: jest.fn(),
+    }
 
     await new PreviousOrdersService(client).getPreviousOrders('A1234BC')
 
     expect(orders.map(o => o.id)).toEqual(['order_1', 'order_2'])
+  })
+})
+
+describe('PreviousOrdersService.getPreviousOrderDetails', () => {
+  const orderDetails = {
+    id: 'order_1',
+    reference: 'CAN-1001',
+    orderDate: '2026-04-22T09:15:00Z',
+    status: 'IN_PROGRESS' as const,
+    total: 2.36,
+    items: [
+      {
+        id: 'item_1',
+        title: '1st Class Stamp',
+        productHandle: '1st-class-stamp',
+        description: 'Royal Mail first class stamp',
+        thumbnail: '/assets/images/products/placeholder.svg',
+        quantity: 2,
+        unitPrice: 0.63,
+        total: 1.26,
+      },
+      {
+        id: 'item_2',
+        title: 'Apple Juice 1L',
+        productHandle: null,
+        description: null,
+        thumbnail: null,
+        quantity: 1,
+        unitPrice: 1.1,
+        total: 1.1,
+      },
+    ],
+  }
+
+  it("requests the prisoner's order, and shows its date, status, total and products, linked to their pages", async () => {
+    const client: jest.Mocked<PreviousOrdersClient> = {
+      getPreviousOrders: jest.fn(),
+      getPreviousOrderDetails: jest.fn().mockResolvedValue({ order: orderDetails }),
+    }
+
+    const details = await new PreviousOrdersService(client).getPreviousOrderDetails('A1234BC', 'order_1')
+
+    expect(client.getPreviousOrderDetails).toHaveBeenCalledWith('A1234BC', 'order_1')
+    expect(details).toEqual({
+      reference: 'CAN-1001',
+      date: '22 April 2026',
+      status: 'In progress',
+      total: '£2.36',
+      items: [
+        {
+          title: '1st Class Stamp',
+          href: '/canteen/product/1st-class-stamp',
+          description: 'Royal Mail first class stamp',
+          imageUrl: '/assets/images/products/placeholder.svg',
+          quantity: 2,
+          price: '£ 1.26',
+          pricePence: 126,
+        },
+        // A product no longer sold has no product page to link to
+        {
+          title: 'Apple Juice 1L',
+          href: undefined,
+          description: null,
+          imageUrl: null,
+          quantity: 1,
+          price: '£ 1.10',
+          pricePence: 110,
+        },
+      ],
+    })
   })
 })
 

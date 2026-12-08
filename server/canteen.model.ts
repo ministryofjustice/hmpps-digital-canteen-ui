@@ -204,3 +204,27 @@ export interface PreviousOrder {
 export interface PreviousOrdersResponse {
   orders: PreviousOrder[]
 }
+
+// A product in a previous order. Amounts are in pounds, e.g. 0.63, as Medusa v2 amounts are
+export interface PreviousOrderItem {
+  id: string
+  title: string
+  // The product's handle, for its product page, e.g. 1st-class-stamp. Null if the product is no longer sold
+  productHandle: string | null
+  description: string | null
+  thumbnail: string | null
+  quantity: number
+  unitPrice: number
+  // unitPrice x quantity
+  total: number
+}
+
+export interface PreviousOrderDetails extends PreviousOrder {
+  items: PreviousOrderItem[]
+  // What the prisoner paid for the order, in pounds
+  total: number
+}
+
+export interface PreviousOrderDetailsResponse {
+  order: PreviousOrderDetails
+}
