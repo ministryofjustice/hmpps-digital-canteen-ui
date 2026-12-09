@@ -99,4 +99,51 @@ describe('DigitalCanteenApiClient', () => {
       expect(nock.isDone()).toBe(true)
     })
   })
+
+  describe('getPreviousOrders', () => {
+    it("should make a GET request to /api/prisoner-orders for the prisoner's orders", async () => {
+      const token = 'test-system-token'
+      mockAuthenticationClient.getToken.mockResolvedValue(token)
+      const response = {
+        orders: [{ id: 'order_1', reference: 'CAN-1001', orderDate: '2026-04-01T09:30:00Z', status: 'DELIVERED' }],
+      }
+
+      nock(config.apis.digitalCanteenApi.url)
+        .get('/api/prisoner-orders/A1234BC')
+        .matchHeader('authorization', `Bearer ${token}`)
+        .reply(200, response)
+
+      const result = await digitalPinPhoneApiClient.getPreviousOrders('A1234BC')
+
+      expect(nock.isDone()).toBe(true)
+      expect(result).toEqual(response)
+    })
+  })
+
+  describe('getPreviousOrderDetails', () => {
+    it("should make a GET request to /api/prisoner-orders for one of the prisoner's orders", async () => {
+      const token = 'test-system-token'
+      mockAuthenticationClient.getToken.mockResolvedValue(token)
+      const response = {
+        order: {
+          id: 'order_1',
+          reference: 'CAN-1001',
+          orderDate: '2026-04-01T09:30:00Z',
+          status: 'DELIVERED',
+          total: 1.26,
+          items: [] as never[],
+        },
+      }
+
+      nock(config.apis.digitalCanteenApi.url)
+        .get('/api/prisoner-orders/A1234BC/order_1')
+        .matchHeader('authorization', `Bearer ${token}`)
+        .reply(200, response)
+
+      const result = await digitalPinPhoneApiClient.getPreviousOrderDetails('A1234BC', 'order_1')
+
+      expect(nock.isDone()).toBe(true)
+      expect(result).toEqual(response)
+    })
+  })
 })

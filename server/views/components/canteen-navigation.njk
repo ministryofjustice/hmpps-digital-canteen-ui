@@ -1,0 +1,25 @@
+{%- from "moj/components/sub-navigation/macro.njk" import mojSubNavigation -%}
+
+{#
+  The Canteen's tabs, on each Canteen page, with the page's own tab selected.
+  selected: "shop", "current-order" or "previous-orders"
+  The current order page isn't built yet, so its tab doesn't go anywhere
+#}
+{% macro canteenNavigation(selected) %}
+  {{ mojSubNavigation({
+    label: "Canteen",
+    items: [{
+      html: "<strong>Shop Canteen</strong>",
+      href: "/canteen",
+      active: selected == "shop"
+    }, {
+      html: "<strong>Current order</strong>",
+      href: "#",
+      active: selected == "current-order"
+    }, {
+      html: "<strong>Previous orders</strong>",
+      href: "/canteen/previous-orders",
+      active: selected == "previous-orders"
+    }]
+  }) }}
+{% endmacro %}

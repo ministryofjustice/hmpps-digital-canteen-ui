@@ -1,0 +1,25 @@
+{#
+  A product in an order: its image, its name, linked to its product page, and its description.
+  The image is decorative, as the name next to it names the product
+#}
+{% macro orderItem(item) %}
+  <div class="app-order-item">
+    <div class="app-order-item__image-container">
+      {% if item.imageUrl %}
+        <img class="app-order-item__image" src="{{ item.imageUrl }}" alt="" loading="lazy">
+      {% endif %}
+    </div>
+    <div>
+      <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1" data-qa="order-item-name">
+        {%- if item.href -%}
+          <a class="govuk-link" href="{{ item.href }}">{{ item.title }}</a>
+        {%- else -%}
+          {{ item.title }}
+        {%- endif -%}
+      </p>
+      {% if item.description %}
+        <p class="govuk-body-s govuk-!-margin-bottom-0" data-qa="order-item-description">{{ item.description }}</p>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}

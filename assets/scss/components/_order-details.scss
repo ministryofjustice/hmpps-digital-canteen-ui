@@ -1,0 +1,26 @@
+// A product in an order's items table: its image, then its name and description
+.app-order-item {
+  display: flex;
+  align-items: center;
+  gap: govuk-spacing(3);
+}
+
+.app-order-item__image-container {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+}
+
+.app-order-item__image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+// Each item's quantity and price line up with the middle of its image
+.app-order-items .govuk-table__cell {
+  vertical-align: middle;
+}

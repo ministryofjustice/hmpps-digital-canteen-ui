@@ -79,7 +79,7 @@
   {% if backLinkHref %}
     <div role="navigation" class="govuk-!-margin-top-6">
       {{ govukBackLink({
-        text: "Back",
+        text: backLinkText | default("Back"),
         href: backLinkHref
       }) }}
     </div>

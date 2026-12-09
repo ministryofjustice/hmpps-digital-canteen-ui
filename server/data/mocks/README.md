@@ -40,6 +40,7 @@ When mocks are used, the app logs which, e.g. `Using mock API responses for: get
 | `withMocks.ts` | Replaces the real client's methods with mocks, as above |
 | `data/catalogue.json` | The product catalogue from the UCD designs: 13 categories, 159 products. Allergens must be from the 14 UK food allergens |
 | `data/basket.json` | A basket of products from the catalogue |
+| `data/previous-order-details.json` | The products in each previous order. Their prices and images are the catalogue's |
 
 Route tests use these mocks too (`server/routes/canteen-home-page.test.ts`), so tests, local development and dev
 show the same data.

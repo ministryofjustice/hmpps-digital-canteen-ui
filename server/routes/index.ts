@@ -6,14 +6,18 @@ import { requirePortal } from '../middleware/setUpPortals'
 import pageRoute from './pageRoute'
 import CanteenHomePageHandler from './handlers/canteenHomePageHandler'
 import ProductDetailsPageHandler from './handlers/productDetailsPageHandler'
+import PreviousOrdersPageHandler from './handlers/previousOrdersPageHandler'
+import PreviousOrderDetailsPageHandler from './handlers/previousOrderDetailsPageHandler'
 import StaffCanteenLandingHandler from './handlers/staffCanteenLandingHandler'
 import basketRoutes from './basketRoutes'
+import sessionBasketRoutes from './basket'
 
 export default function routes({
   auditService,
   telemetryService,
   medusaBasketService,
   productCatalogueService,
+  previousOrdersService,
 }: Services): Router {
   const router = Router()
 
@@ -28,7 +32,10 @@ export default function routes({
   // Prisoner portal routes
   route(PATHS.LANDING_PAGE, new CanteenHomePageHandler(telemetryService, productCatalogueService))
   route(PATHS.PRODUCT_DETAILS_PAGE, new ProductDetailsPageHandler(telemetryService))
+  route(PATHS.PREVIOUS_ORDERS_PAGE, new PreviousOrdersPageHandler(telemetryService, previousOrdersService))
+  route(PATHS.PREVIOUS_ORDER_DETAILS_PAGE, new PreviousOrderDetailsPageHandler(telemetryService, previousOrdersService))
   basketRoutes(router, auditService, medusaBasketService)
+  sessionBasketRoutes(router, auditService)
 
   // Staff portal routes
   route(PATHS.STAFF_LANDING_PAGE, new StaffCanteenLandingHandler(telemetryService), requirePortal('staff'))

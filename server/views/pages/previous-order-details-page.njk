@@ -1,0 +1,79 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "../components/canteen-navigation.njk" import canteenNavigation %}
+{% from "../components/order-item.njk" import orderItem %}
+
+{% set backLinkHref = launchpadHome %}
+{% set backLinkText = "Back to Launchpad" %}
+{% set pageTitle = userName + "'s Canteen" %}
+
+{% block pageTitle %}
+  Order details - {{ pageTitle }} - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+
+  {{ canteenNavigation("previous-orders") }}
+
+  <h2 class="govuk-heading-m" id="order-details-heading">Order details</h2>
+
+  {% if orderUnavailable %}
+    <div data-qa="order-details-unavailable">
+      <p class="govuk-body govuk-!-font-weight-bold">This order can't be shown at the moment</p>
+      <p class="govuk-body">Try again later.</p>
+    </div>
+  {% else %}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-one-half">
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Order information", headingLevel: 3 }
+          },
+          attributes: { "data-qa": "order-information" },
+          rows: [
+            { key: { text: "Order date" }, value: { text: order.date } },
+            { key: { text: "Order status" }, value: { text: order.status } },
+            { key: { text: "Order total" }, value: { text: order.total } }
+          ]
+        }) }}
+      </div>
+    </div>
+
+    {# Each cell's data-sort-value is what the column sorts by: the product name, and the price in pence #}
+    {% set rows = [] %}
+    {% for item in order.items %}
+      {% set rows = (rows.push([
+        { html: orderItem(item), attributes: { "data-sort-value": item.title } },
+        { text: item.quantity },
+        { text: item.price, attributes: { "data-sort-value": item.pricePence } }
+      ]), rows) %}
+    {% endfor %}
+
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-three-quarters">
+        {{ govukTable({
+          caption: "Items in order " + order.reference,
+          captionClasses: "govuk-visually-hidden",
+          classes: "app-order-items",
+          attributes: { "data-qa": "order-items", "data-module": "moj-sortable-table" },
+          head: [
+            { text: "Item", attributes: { "aria-sort": "none" } },
+            { text: "Quantity", attributes: { "aria-sort": "none" } },
+            { text: "Price", attributes: { "aria-sort": "none" } }
+          ],
+          rows: rows
+        }) }}
+      </div>
+    </div>
+  {% endif %}
+
+  {{ govukButton({
+    text: "Go back",
+    href: previousOrdersHref,
+    classes: "govuk-button--secondary",
+    attributes: { "data-qa": "go-back" }
+  }) }}
+{% endblock %}

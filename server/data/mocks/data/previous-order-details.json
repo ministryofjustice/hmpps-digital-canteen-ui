@@ -1,0 +1,40 @@
+{
+  "orders": {
+    "order_01MOCK0001": [
+      { "product": "Tea Bags 80 Pack", "description": "Black tea bags, 80 pack", "quantity": 1 },
+      { "product": "Chocolate Digestives", "description": "Wheat biscuits covered in milk chocolate", "quantity": 2 }
+    ],
+    "order_01MOCK0002": [
+      { "product": "1st Class Stamp", "description": "Royal Mail first class stamp", "quantity": 4 },
+      { "product": "Body Wash 250ml", "description": "Moisturising body wash", "quantity": 1 }
+    ],
+    "order_01MOCK0003": [
+      { "product": "Coffee Granules 100g", "description": "Instant coffee granules", "quantity": 1 },
+      { "product": "Bourbon Creams", "description": "Chocolate flavour sandwich biscuits with a chocolate cream filling", "quantity": 1 }
+    ],
+    "order_01MOCK0004": [
+      { "product": "Apple Juice 1L", "description": "Pressed apple juice from concentrate", "quantity": 2 },
+      { "product": "Baked Beans 415g", "description": "Beans in a rich tomato sauce", "quantity": 3 },
+      { "product": "Bananas 5 Pack", "description": "Loose ripe bananas", "quantity": 1 }
+    ],
+    "order_01MOCK0005": [
+      { "product": "Washing Up Liquid 450ml", "description": "Original washing up liquid", "quantity": 1 },
+      { "product": "Fruit Pastilles", "description": "Fruit flavour chewy sweets", "quantity": 2 }
+    ],
+    "order_01MOCK0006": [
+      { "product": "AA Batteries 4 Pack", "description": "Long lasting alkaline AA batteries", "quantity": 1 },
+      { "product": "2nd Class Stamp", "description": "Royal Mail second class stamp", "quantity": 2 }
+    ],
+    "order_01MOCK0007": [
+      { "product": "Cheese Slices 10 Pack", "description": "Processed cheese slices", "quantity": 1 },
+      { "product": "Butter 250g", "description": "Salted British butter", "quantity": 1 },
+      { "product": "Drinking Chocolate 400g", "description": "Instant hot chocolate powder", "quantity": 1 }
+    ],
+    "order_01MOCK0008": [
+      { "product": "Blackcurrant Squash 1L", "description": "Concentrated blackcurrant squash with no added sugar", "quantity": 1 },
+      { "product": "Chocolate Chip Cookies", "description": "Crunchy cookies with milk chocolate chips", "quantity": 2 },
+      { "product": "1st Class Stamp", "description": "Royal Mail first class stamp", "quantity": 3 },
+      { "product": "Cotton Buds 100 Pack", "description": "Cotton buds with paper stems", "quantity": 1 }
+    ]
+  }
+}
