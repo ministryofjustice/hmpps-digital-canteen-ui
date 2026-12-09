@@ -1,23 +1,17 @@
-import { Router } from 'express'
+import { Request, Response } from 'express'
 import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
-import AuditService, { Page } from '../services/auditService'
-import { PATHS } from '../constants/paths'
-import TelemetryService from '../services/telemetryService'
+import TelemetryService from '../../services/telemetryService'
+import { PageHandler } from '../interfaces/pageHandler'
+import { Page } from '../../services/auditService'
 
-export default function orderSubmittedConfirmationPage(
-  router: Router,
-  auditService: AuditService,
-  telemetryService: TelemetryService,
-): Router {
-  router.get(PATHS.ORDER_SUBMITTED_CONFIRMATION_PAGE, async (req, res, _next) => {
-    await auditService.logPageView(Page.ORDER_SUBMITTED_CONFIRMATION_PAGE, {
-      who: res.locals.user.username,
-      correlationId: req.id,
-    })
+export default class OrderSubmittedConfirmationPageHandler implements PageHandler {
+  constructor(private readonly telemetryService: TelemetryService) {}
 
+  public PAGE_NAME = Page.ORDER_SUBMITTED_CONFIRMATION_PAGE
+
+  GET = async (req: Request, res: Response) => {
     const user = req.user as LaunchpadUser
-    const userName = user.idToken.name
-    telemetryService.trackEvent('ORDER_SUBMITTED_CONFIRMATION_PAGE', user, {
+    this.telemetryService.trackEvent('ORDER_SUBMITTED_CONFIRMATION_PAGE', user, {
       prisonCode: user.establishment.agency_id,
     })
 
@@ -52,14 +46,11 @@ export default function orderSubmittedConfirmationPage(
     // todo: update link "your order" placeholder currently /order-history
 
     return res.render('pages/order-submitted-page', {
-      userName,
       orderDate,
       orderItems,
       orderTotal: orderTotal.toFixed(2),
       spends: spends.toFixed(2),
       spendsAfterOrder: spendsAfterOrder.toFixed(2),
     })
-  })
-
-  return router
+  }
 }
