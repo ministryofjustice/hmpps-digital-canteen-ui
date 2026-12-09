@@ -186,3 +186,21 @@ export interface ProductsResponse {
   offset: number
   limit: number
 }
+
+/*
+ * Previous orders: the proposed Digital Canteen API contract, to agree with the API team
+ */
+export type OrderStatus = 'IN_PROGRESS' | 'DELIVERED' | 'CANCELLED'
+
+export interface PreviousOrder {
+  id: string
+  // Shown to the prisoner and staff, e.g. CAN-1048
+  reference: string
+  // ISO 8601, e.g. 2026-04-22T10:15:00Z
+  orderDate: string
+  status: OrderStatus
+}
+
+export interface PreviousOrdersResponse {
+  orders: PreviousOrder[]
+}

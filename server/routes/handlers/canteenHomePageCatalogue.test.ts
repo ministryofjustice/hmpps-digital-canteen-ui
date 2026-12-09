@@ -1,14 +1,14 @@
 import type { Express } from 'express'
 import request from 'supertest'
-import { appWithAllRoutes, user } from './testutils/appSetup'
-import AuditService from '../services/auditService'
-import TelemetryService from '../services/telemetryService'
-import ProductCatalogueService, { ProductCatalogueClient } from '../services/productCatalogueService'
-import digitalCanteenApiMocks from '../data/mocks/digitalCanteenApiMocks'
-import { HmppsUser } from '../interfaces/hmppsUser'
+import { appWithAllRoutes, user } from '../testutils/appSetup'
+import AuditService from '../../services/auditService'
+import TelemetryService from '../../services/telemetryService'
+import ProductCatalogueService, { ProductCatalogueClient } from '../../services/productCatalogueService'
+import digitalCanteenApiMocks from '../../data/mocks/digitalCanteenApiMocks'
+import { HmppsUser } from '../../interfaces/hmppsUser'
 
-jest.mock('../services/auditService')
-jest.mock('../services/telemetryService')
+jest.mock('../../services/auditService')
+jest.mock('../../services/telemetryService')
 
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 const telemetryService = new TelemetryService() as jest.Mocked<TelemetryService>
@@ -112,11 +112,17 @@ describe('GET /canteen product catalogue', () => {
         '<img class="app-product-card__image" src="/assets/images/products/placeholder.svg" alt=""',
       )
       expect(card).toMatch(
-        /<a class="govuk-link app-product-card__link" href="\/canteen\/products\/10p-postage-stamp"[^>]*>10p Postage Stamp<\/a>/,
+        /<a class="govuk-link app-product-card__link" href="\/canteen\/product\/10p-postage-stamp"[^>]*>10p Postage Stamp<\/a>/,
       )
       expect(card).toMatch(/data-qa="product-allergens">No allergens</)
       expect(card).toMatch(/data-qa="product-price">£0.10</)
-      expect(card).toMatch(/<button type="button"[^>]*data-variant-id="variant_10p-postage-stamp"/)
+      expect(card).toMatch(
+        /<form class="app-basket-control" id="basket-control-variant_10p-postage-stamp"[^>]*action="\/canteen\/basket"/,
+      )
+      const addButton = card.match(/<button[^>]*data-basket-action="add"[^>]*>/)[0]
+      expect(addButton).toContain('type="submit"')
+      expect(addButton).toContain('name="change"')
+      expect(addButton).toContain('value="add"')
       expect(textOf(card.match(/<button[\s\S]*?<\/button>/)[0])).toEqual('Add to basket 10p Postage Stamp')
     })
 

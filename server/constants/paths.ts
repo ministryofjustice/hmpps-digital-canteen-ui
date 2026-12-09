@@ -1,7 +1,11 @@
 // eslint-disable-next-line import/prefer-default-export
 export const PATHS = {
   LANDING_PAGE: '/canteen',
+  BASKET: '/canteen/basket',
   PRODUCT_DETAILS_PAGE: '/canteen/product/:id',
+  PREVIOUS_ORDERS_PAGE: '/canteen/previous-orders',
+  // Not built yet: the View buttons link to it
+  PREVIOUS_ORDER_DETAILS_PAGE: '/canteen/previous-orders/:id',
   STAFF_LANDING_PAGE: '/staff-canteen',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
 
@@ -14,5 +18,6 @@ export const PATHS = {
   REMOVE_BASKET: '/api/remove-basket',
   PRODUCT_CATEGORIES: '/api/product-categories',
   PRODUCTS: '/api/products',
+  PREVIOUS_ORDERS: '/api/prisoner-orders/:prisonerNumber',
   RETRIEVE_CONTACTS: '/api/prisoner-contacts/:prisonerNumber',
 }

@@ -1,0 +1,21 @@
+{#
+  The basket's item count and total. The basket controls update it in place (assets/js/basketControls.ts), using the
+  data-basket-* attributes
+#}
+{% macro basketSummaryCard(basket) %}
+  <div class="summary-card summary-card--primary" data-basket-summary>
+    <div class="summary-icon">
+      <svg class="icon-basket" fill="none" width="800px" height="800px" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="straight" stroke-linejoin="round">
+        <path d="M3 9h24l-3 18H6L3 9z"/>
+        <path d="M2 9h26"/>
+        <path d="M10 14v9m5-9v9m5-9v9"/>
+        <path d="M8 9l7-8 7 8"/></g>
+      </svg>
+    </div>
+    <div>
+      <span class="summary-label" data-basket-label>{{ basket.label }}</span>
+      <span class="summary-value" data-basket-total>£ {{ basket.total }}</span>
+    </div>
+  </div>
+{% endmacro %}

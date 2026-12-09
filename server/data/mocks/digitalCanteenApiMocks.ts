@@ -5,12 +5,14 @@ import {
   EnrichedPrisoner,
   GetBasketResponse,
   PolicyResult,
+  PreviousOrdersResponse,
   Product,
   ProductCategoriesResponse,
   ProductsResponse,
 } from '../../canteen.model'
 import catalogueData from './data/catalogue.json'
 import basketData from './data/basket.json'
+import previousOrdersData from './data/previous-orders.json'
 
 /*
  * A mock of every Digital Canteen API endpoint the UI calls, matching the real API's responses.
@@ -75,6 +77,7 @@ const catalogue = (() => {
 })()
 
 const basket: GetBasketResponse = basketData
+const previousOrders = previousOrdersData as PreviousOrdersResponse
 
 // A copy of the mock data, as a real API returns new data on every call, so a caller can't change it for later calls
 const copy = <T>(data: T): T => structuredClone(data)
@@ -142,6 +145,13 @@ const digitalCanteenApiMocks: ApiMocks = {
       orderId: 'order_01MOCKORDER',
       cartId,
     }),
+  },
+
+  // Orders: CRC-904 is UI only, so the real endpoint doesn't exist yet
+
+  getPreviousOrders: {
+    realEndpointReady: false,
+    mock: async (): Promise<PreviousOrdersResponse> => copy(previousOrders),
   },
 
   // Prisoner
