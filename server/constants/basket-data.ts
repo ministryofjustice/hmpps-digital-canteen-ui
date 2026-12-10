@@ -40,7 +40,7 @@ const mockBasketItems = [
     id: 123,
     name: 'Eco Orange Squash 1L (V)',
     description: 'Concentrate orange squash with 30% fruit from concentrate and puree with sweeteners',
-    image: '/assets/images/products/placeholder.png',
+    image: '/assets/images/products/placeholder.svg',
     ingredients:
       'Water, Orange Fruit from Concentrate (20%), Acid (Citric Acid), Acidity Regulator (Sodium Citrate),' +
       ' Natural Orange Flavouring with other Natural Flavourings, Sweeteners (Acesulfame K, Sucralose), ' +
@@ -57,7 +57,7 @@ const mockBasketItems = [
     name: 'Apple Juice 1L',
     ingredients: 'No Ingredient ',
     description: 'Pressed apple juice from concentrate',
-    image: '/assets/images/products/placeholder.png',
+    image: '/assets/images/products/placeholder.svg',
     allergens: 'No Ingredient ',
     nutritionDetails,
     quantity: 2,
