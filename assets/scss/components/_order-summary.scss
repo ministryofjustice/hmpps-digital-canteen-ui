@@ -1,17 +1,19 @@
-.checkout-summary .govuk-summary-list {
-  width: 60%;
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  width: 370px;
+  margin-bottom: 12px;
 }
 
-.govuk-summary-list__value {
-  padding-left: 1px;
-  font-size: 25px
+.order-total__label,
+.order-total__amount {
+  font-size: 22px;
+  font-weight: 700;
+  font-family: GDS Transport, Arial, sans-serif;
 }
 
-.govuk-summary-list__value > :last-child {
-  margin-bottom: 0;
-  margin-left: -70px;
-}
-
-.govuk-summary-list__key {
-  font-size: 25px; // 20px
+.order-total__divider {
+  width: 450px;
+  border-bottom: 1px silver solid;
+  margin-bottom: 20px;
 }

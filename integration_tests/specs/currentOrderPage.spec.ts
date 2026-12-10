@@ -37,10 +37,9 @@ test.describe('Canteen current order page', () => {
     await expect(secondRowCells.nth(1)).toContainText('2')
     await expect(secondRowCells.nth(2)).toHaveText('£ 1.20')
 
-    // can see summary list
-    await expect(checkoutPage.summaryList).toBeVisible()
-    await expect(checkoutPage.summaryList).toContainText('Order total')
-    await expect(checkoutPage.summaryList).toContainText('£1.90')
+    await expect(checkoutPage.orderTotal).toBeVisible()
+    await expect(checkoutPage.orderTotalLabel).toContainText('Order total')
+    await expect(checkoutPage.orderTotalValue).toContainText('£1.90')
   })
 
   test('can see action buttons', async ({ page }) => {

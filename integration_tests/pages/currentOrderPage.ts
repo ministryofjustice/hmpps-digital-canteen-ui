@@ -14,7 +14,11 @@ export default class CurrentOrderPage extends AbstractPage {
 
   readonly rows: Locator
 
-  readonly summaryList: Locator
+  readonly orderTotal: Locator
+
+  readonly orderTotalLabel: Locator
+
+  readonly orderTotalValue: Locator
 
   readonly buttonGroup: Locator
 
@@ -26,7 +30,9 @@ export default class CurrentOrderPage extends AbstractPage {
     this.caption = this.table.locator('caption')
     this.headers = this.table.locator('thead th')
     this.rows = this.table.locator('tbody tr')
-    this.summaryList = page.locator('.govuk-summary-list')
+    this.orderTotal = page.locator('.order-total')
+    this.orderTotalLabel = page.locator('.order-total__label')
+    this.orderTotalValue = page.locator('.order-total__amount')
     this.buttonGroup = page.locator('.govuk-button-group')
   }
 
