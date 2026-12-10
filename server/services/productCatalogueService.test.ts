@@ -5,7 +5,7 @@ import ProductCatalogueService, {
   ProductCatalogueClient,
   PRODUCTS_PER_PAGE,
 } from './productCatalogueService'
-import { Product, ProductCategory } from '../canteen.model'
+import { Product, ProductCategory } from '../model/medusa.product.model'
 
 const categories: ProductCategory[] = [
   { id: 'pcat_batteries', name: 'Batteries', handle: 'batteries', productCount: 2 },

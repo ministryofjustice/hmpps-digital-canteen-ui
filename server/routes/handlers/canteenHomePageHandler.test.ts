@@ -10,12 +10,15 @@ import AuditService, {
 } from '../../services/auditService'
 import TelemetryService from '../../services/telemetryService'
 import { HmppsUser } from '../../interfaces/hmppsUser'
+import CanteenService from '../../services/canteenService'
 
 jest.mock('../../services/auditService')
 jest.mock('../../services/telemetryService')
+jest.mock('../../services/canteenService')
 
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 const telemetryService = new TelemetryService() as jest.Mocked<TelemetryService>
+const canteenService = new CanteenService(null) as jest.Mocked<CanteenService>
 
 // As Launchpad signs prisoners in: username and userId are the ID token sub (the prisoner number), displayName their name
 const prisonerUser = {
@@ -32,9 +35,20 @@ const appFor = (signedInUser: HmppsUser): Express =>
     services: {
       auditService,
       telemetryService,
+      canteenService,
     },
     userSupplier: () => signedInUser,
   })
+
+beforeEach(() => {
+  canteenService.retrievePrisonerBalance.mockResolvedValue({
+    spendsPence: 1000,
+    cashPence: 500,
+    savingsPence: 200,
+    damageObligationsPence: 0,
+    currency: 'GBP',
+  })
+})
 
 afterEach(() => {
   jest.resetAllMocks()
@@ -46,6 +60,7 @@ describe('GET /canteen', () => {
 
     expect(res.text).toContain('John Smith&#39;s Canteen')
     expect(res.text).not.toContain('A1234BC&#39;s Canteen')
+    expect(res.text).toContain('10.00')
     expect(telemetryService.trackEvent).toHaveBeenCalledWith('CANTEEN_HOME_PAGE', expect.anything(), {
       prisonCode: 'HEI',
     })

@@ -10,11 +10,14 @@ import ProductCatalogueService, {
 import buildPagination, { GovukPagination } from '../../utils/pagination'
 import logger from '../../../logger'
 import { PageHandler } from '../interfaces/pageHandler'
+import { toPounds } from '../../utils/utils'
+import CanteenService from '../../services/canteenService'
 
 export default class CanteenHomePageHandler implements PageHandler {
   constructor(
     private readonly telemetryService: TelemetryService,
     private readonly productCatalogueService: ProductCatalogueService,
+    private readonly canteenService: CanteenService,
   ) {}
 
   public PAGE_NAME = Page.CANTEEN_HOME_PAGE
@@ -24,6 +27,9 @@ export default class CanteenHomePageHandler implements PageHandler {
     this.telemetryService.trackEvent('CANTEEN_HOME_PAGE', user, {
       prisonCode: user.establishment.agency_id,
     })
+
+    const prisonerBalances = await this.canteenService.retrievePrisonerBalance(user.userId)
+    const spendsBalanceInPounds = toPounds(prisonerBalances.spendsPence)
 
     const basket = {
       total: '10.00',
@@ -46,7 +52,7 @@ export default class CanteenHomePageHandler implements PageHandler {
       userName: res.locals.user.displayName,
       basket,
       hoursRemaining: 24,
-      spendBalance: '30.00',
+      spendBalance: spendsBalanceInPounds,
       ...catalogue,
     })
   }

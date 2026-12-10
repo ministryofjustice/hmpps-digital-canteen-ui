@@ -9,16 +9,12 @@ import {
   AddLineItemsResponse,
   GetBasketRequest,
   GetBasketResponse,
-  PaymentRequest,
-  PolicyEvaluation,
-  PolicyResult,
-  ProductCategoriesResponse,
-  ProductsRequest,
-  ProductsResponse,
   RemoveBasketRequest,
   RemoveLineItemFromBasketRequest,
   RemoveLineItemsResponse,
+  StatusResponse,
 } from '../model/medusa.basket.model'
+import { ProductCategoriesResponse, ProductsRequest, ProductsResponse } from '../model/medusa.product.model'
 
 export default class DigitalCanteenApiClient extends RestClient {
   constructor(authenticationClient: AuthenticationClient) {

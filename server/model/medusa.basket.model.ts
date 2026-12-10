@@ -5,9 +5,13 @@ export interface GetBasketRequest {
   }
 }
 
+export interface StatusResponse {
+  status: string
+}
+
 export interface GetBasketResponse {
   cartId: string
-  items: [BasketLineItem]
+  items: BasketLineItem[]
   itemCount: number
   allItemsTotal: number
 }

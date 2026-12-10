@@ -14,8 +14,8 @@ export default function routes({
   telemetryService,
   medusaBasketService,
   productCatalogueService,
+  canteenService,
 }: Services): Router {
-export default function routes({ auditService, telemetryService, canteenService }: Services): Router {
   const router = Router()
 
   // Every page must be added with route(), so that every request to it is audited
