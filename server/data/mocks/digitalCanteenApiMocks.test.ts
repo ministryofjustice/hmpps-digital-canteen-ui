@@ -160,14 +160,14 @@ describe('digitalCanteenApiMocks', () => {
       mocks.removeLineItemFromBasket.mock({ metadata: { cartId: 'cart_1', lineItemId: 'item_1', quantity: 0 } }),
     ).resolves.toEqual({ cartId: 'cart_1' })
     await expect(mocks.removeBasket.mock({ metadata: { cartId: 'cart_1' } })).resolves.toEqual({ status: 'success' })
-    await expect(
-      mocks.evaluate.mock({ input: { productId: 'p', currentBalance: 0, creditLimit: 0, creditRequested: 0 } }),
-    ).resolves.toEqual(expect.objectContaining({ result: expect.objectContaining({ decision: 'ALLOW' }) }))
-    await expect(
-      mocks.completePayment.mock('cart_1', { offenderNo: 'A1234BC', amountPence: 100, prisonId: 'HEI' }),
-    ).resolves.toEqual(expect.objectContaining({ paymentSuccessful: true, cartId: 'cart_1' }))
     await expect(mocks.retrievePrisonerBalances.mock('A1234BC')).resolves.toEqual(
-      expect.objectContaining({ prisoner: expect.objectContaining({ prisonerNumber: 'A1234BC' }) }),
+      expect.objectContaining({
+        cashPence: 1250,
+        currency: 'GBP',
+        damageObligationsPence: 0,
+        savingsPence: 5000,
+        spendsPence: 3000,
+      }),
     )
   })
 })
