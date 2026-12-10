@@ -1,0 +1,19 @@
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  width: 370px;
+  margin-bottom: 12px;
+}
+
+.order-total__label,
+.order-total__amount {
+  font-size: 22px;
+  font-weight: 700;
+  font-family: GDS Transport, Arial, sans-serif;
+}
+
+.order-total__divider {
+  width: 450px;
+  border-bottom: 1px silver solid;
+  margin-bottom: 20px;
+}

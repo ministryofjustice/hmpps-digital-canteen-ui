@@ -4,6 +4,7 @@ export const PATHS = {
   PRODUCT_DETAILS_PAGE: '/canteen/product/:id',
   STAFF_LANDING_PAGE: '/staff-canteen',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
+  CURRENT_ORDER_PAGE: '/canteen/current-order',
   ORDER_SUBMITTED_CONFIRMATION_PAGE: '/canteen/order-submitted',
 
   // BACKEND API

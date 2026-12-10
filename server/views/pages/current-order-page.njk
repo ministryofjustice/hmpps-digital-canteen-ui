@@ -1,0 +1,116 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+{% set homeLinkHref = launchpadHome %}
+{% set pageTitle = "Current canteen window" %}
+{% macro basketItemCell(item) %}
+  <div class="basket-item">
+    <img
+      src="{{ item.image }}"
+      alt="{{ item.name }}"
+      class="basket-item__image">
+
+    <div class="basket-item__content">
+     <strong class="govuk-!-font-weight-bold">
+       {{ item.name }}
+     </strong>
+
+      <p class="govuk-body-s govuk-!-margin-bottom-0">
+        {{ item.description }}
+      </p>
+    </div>
+  </div>
+{% endmacro %}
+
+{% set tableRows = [] %}
+{% for item in orderItems %}
+  {% set tableRows = (tableRows.push([
+    { html:  basketItemCell(item) },
+    { text: item.quantity },
+    { text: "£ " + item.price, format: "numeric" },
+    { text: "£ " + item.totalPrice, format: "numeric" }
+  ]), tableRows) %}
+{% endfor %}
+
+{% block beforeContent %}
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {{ govukBreadcrumbs({
+              classes: "govuk-!-margin-bottom-2",
+                items: [
+                  {
+                    text: "Home",
+                    href: launchpadHome
+                  },
+                  {
+                    text: "Canteen",
+                    href: "/"
+                  },
+                  {
+                    text: "Current order",
+                    href: undefined
+                  }
+                ]
+       }) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+  <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+  {{ govukTable({
+          attributes: {
+              "data-module": "moj-sortable-table"
+          },
+          head: [
+            {
+              text: "Item",
+              attributes: {
+                  "aria-sort": "none"
+              }
+            },
+            {
+              text: "Quantity",
+              attributes: {
+                  "aria-sort": "none"
+              }
+            },
+            {
+              text: "Price per item",
+              format: "numeric",
+              attributes: {
+                  "aria-sort": "none"
+              }
+            },
+            {
+               text: "Total price",
+               format: "numeric",
+               attributes: {
+                  "aria-sort": "none"
+              }
+            }
+          ],
+          rows: tableRows
+      }) }}
+
+  <div class="order-total">
+      <span class="order-total__label">Order total</span>
+      <span class="order-total__amount">£{{ totalOrderPrice }}</span>
+  </div>
+  <div class="order-total__divider"></div>
+
+      <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Cancel order",
+            classes: "govuk-button--warning"
+          }) }}
+
+          {{ govukButton({
+            text: "Back to Canteen",
+            classes: "govuk-button--secondary",
+            href: '/canteen'
+          }) }}
+        </div>
+{% endblock %}
