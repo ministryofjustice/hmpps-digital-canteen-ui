@@ -7,6 +7,7 @@ import pageRoute from './pageRoute'
 import CanteenHomePageHandler from './handlers/canteenHomePageHandler'
 import ProductDetailsPageHandler from './handlers/productDetailsPageHandler'
 import StaffCanteenLandingHandler from './handlers/staffCanteenLandingHandler'
+import OrderSubmittedConfirmationPage from './handlers/orderSubmittedConfirmationHandler'
 import basketRoutes from './basketRoutes'
 
 export default function routes({
@@ -28,6 +29,7 @@ export default function routes({
   // Prisoner portal routes
   route(PATHS.LANDING_PAGE, new CanteenHomePageHandler(telemetryService, productCatalogueService))
   route(PATHS.PRODUCT_DETAILS_PAGE, new ProductDetailsPageHandler(telemetryService))
+  route(PATHS.ORDER_SUBMITTED_CONFIRMATION_PAGE, new OrderSubmittedConfirmationPage(telemetryService))
   basketRoutes(router, auditService, medusaBasketService)
 
   // Staff portal routes
