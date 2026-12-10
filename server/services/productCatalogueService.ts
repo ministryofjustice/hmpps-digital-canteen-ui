@@ -1,6 +1,6 @@
-import { Product } from '../canteen.model'
 import type DigitalCanteenApiClient from '../data/digitalCanteenApiClient'
 import { PATHS } from '../constants/paths'
+import { Product } from '../model/medusa.product.model'
 
 // The API client calls this service needs
 export type ProductCatalogueClient = Pick<DigitalCanteenApiClient, 'getProductCategories' | 'getProducts'>

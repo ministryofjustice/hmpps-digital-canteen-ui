@@ -16,4 +16,5 @@ export const PATHS = {
   PRODUCT_CATEGORIES: '/api/product-categories',
   PRODUCTS: '/api/products',
   RETRIEVE_CONTACTS: '/api/prisoner-contacts/:prisonerNumber',
+  RETRIEVE_PRISONER_BALANCES: '/api/prisoner-balance/:prisonNumber',
 }

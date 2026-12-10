@@ -1,16 +1,11 @@
 import type { RestClient } from '@ministryofjustice/hmpps-rest-client'
 import type DigitalCanteenApiClient from '../digitalCanteenApiClient'
-import {
-  CompleteCartResponse,
-  EnrichedPrisoner,
-  GetBasketResponse,
-  PolicyResult,
-  Product,
-  ProductCategoriesResponse,
-  ProductsResponse,
-} from '../../canteen.model'
+
 import catalogueData from './data/catalogue.json'
 import basketData from './data/basket.json'
+import { Product, ProductCategoriesResponse, ProductsResponse } from '../../model/medusa.product.model'
+import { GetBasketResponse } from '../../model/medusa.basket.model'
+import { BalanceResponse } from '../../model/canteen.model'
 
 /*
  * A mock of every Digital Canteen API endpoint the UI calls, matching the real API's responses.
@@ -124,48 +119,16 @@ const digitalCanteenApiMocks: ApiMocks = {
     mock: async () => ({ status: 'success' }),
   },
 
-  // Checkout
-
-  evaluate: {
-    realEndpointReady: true,
-    mock: async (): Promise<PolicyResult> => ({
-      result: { decision: 'ALLOW', hidden: false, creditLimit: 5000, maxAvailableCredit: 5000, warnings: [] },
-    }),
-  },
-
-  // POST /api/carts/{cartId}/checkout was removed from the API in CRC-842, and hasn't been replaced yet
-  completePayment: {
-    realEndpointReady: false,
-    mock: async (cartId): Promise<CompleteCartResponse> => ({
-      paymentSuccessful: true,
-      orderStatusRecorded: true,
-      orderId: 'order_01MOCKORDER',
-      cartId,
-    }),
-  },
-
   // Prisoner
 
   retrievePrisonerBalances: {
     realEndpointReady: true,
-    mock: async (prisonerNumber): Promise<EnrichedPrisoner> => ({
-      prisoner: {
-        prisonerNumber,
-        prisonId: 'HEI',
-        prisonName: 'Hewell (HMP)',
-        bookNumber: '38412A',
-        bookingId: '1102345',
-        dateOfBirth: '1990-02-20',
-        youthOffender: false,
-        gender: 'Male',
-      },
-      prisonerBalance: {
-        spendsPence: 3000,
-        cashPence: 1250,
-        savingsPence: 5000,
-        damageObligationsPence: 0,
-        currency: 'GBP',
-      },
+    mock: async (): Promise<BalanceResponse> => ({
+      spendsPence: 3000,
+      cashPence: 1250,
+      savingsPence: 5000,
+      damageObligationsPence: 0,
+      currency: 'GBP',
     }),
   },
 }
