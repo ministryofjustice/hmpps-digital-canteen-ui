@@ -20,7 +20,7 @@ test.describe('Canteen current order page', () => {
     await expect(page.locator('.govuk-breadcrumbs__list-item').last()).toContainText('Current order')
   })
 
-  test('Table data: caption, headers, initial rows, and summary list', async ({ page }) => {
+  test('Table data: caption, headers, initial rows, and Order total', async ({ page }) => {
     const checkoutPage = await CurrentOrderPage.verifyOnPage(page)
     await expect(checkoutPage.table).toBeVisible()
     await expect(checkoutPage.headers).toHaveCount(4)
