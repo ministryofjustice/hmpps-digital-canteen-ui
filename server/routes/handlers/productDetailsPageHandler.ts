@@ -1,25 +1,20 @@
-import { Router } from 'express'
+import { Request, Response } from 'express'
 import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
-import AuditService, { Page } from '../services/auditService'
-import { PATHS } from '../constants/paths'
-import TelemetryService from '../services/telemetryService'
+import { Page } from '../../services/auditService'
+import TelemetryService from '../../services/telemetryService'
+import { PageHandler } from '../interfaces/pageHandler'
 
-export default function productDetailsPage(
-  router: Router,
-  auditService: AuditService,
-  telemetryService: TelemetryService,
-): Router {
-  router.get(PATHS.PRODUCT_DETAILS_PAGE, async (req, res, _next) => {
-    await auditService.logPageView(Page.PRODUCT_DETAILS_PAGE, {
-      who: res.locals.user.username,
-      correlationId: req.id,
-    })
+export default class ProductDetailsPageHandler implements PageHandler {
+  constructor(private readonly telemetryService: TelemetryService) {}
 
+  public PAGE_NAME = Page.PRODUCT_DETAILS_PAGE
+
+  GET = async (req: Request, res: Response) => {
     const user = req.user as LaunchpadUser
-    const userName = user.idToken.name
-    telemetryService.trackEvent('PRODUCT_DETAILS_PAGE', user, {
+    this.telemetryService.trackEvent('PRODUCT_DETAILS_PAGE', user, {
       prisonCode: user.establishment.agency_id,
     })
+
     const basket = {
       total: '0.70',
       itemCount: 1,
@@ -74,12 +69,11 @@ export default function productDetailsPage(
       allergens: 'No allergens',
       nutritionDetails,
     }
+
     return res.render('pages/product-details-page', {
-      userName,
+      userName: res.locals.user.displayName,
       productDetails,
       basket,
     })
-  })
-
-  return router
+  }
 }
