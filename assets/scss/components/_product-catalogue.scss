@@ -85,12 +85,13 @@
   margin-bottom: govuk-spacing(3);
 }
 
-// Keeps the basket controls in a row aligned when titles or allergens differ in length
-.app-basket-control {
+// On the product cards only, as the basket control is used on other pages too (e.g. the product page):
+// keeps the basket controls in a row aligned when titles or allergens differ in length, and Add to basket full width
+.app-product-card .app-basket-control {
   margin-top: auto;
 }
 
-.app-basket-control__add {
+.app-product-card .app-basket-control__add {
   width: 100%;
 }
 
