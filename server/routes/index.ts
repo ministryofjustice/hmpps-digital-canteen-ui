@@ -9,6 +9,7 @@ import ProductDetailsPageHandler from './handlers/productDetailsPageHandler'
 import StaffCanteenLandingHandler from './handlers/staffCanteenLandingHandler'
 import OrderSubmittedConfirmationPage from './handlers/orderSubmittedConfirmationHandler'
 import basketRoutes from './basketRoutes'
+import ReviewOrderPageHandler from './handlers/reviewOrderPageHandler'
 
 export default function routes({
   auditService,
@@ -31,6 +32,7 @@ export default function routes({
   route(PATHS.LANDING_PAGE, new CanteenHomePageHandler(telemetryService, productCatalogueService, canteenService))
   route(PATHS.PRODUCT_DETAILS_PAGE, new ProductDetailsPageHandler(telemetryService))
   route(PATHS.ORDER_SUBMITTED_CONFIRMATION_PAGE, new OrderSubmittedConfirmationPage(telemetryService))
+  route(PATHS.REVIEW_ORDER_PAGE, new ReviewOrderPageHandler(telemetryService))
   basketRoutes(router, auditService, medusaBasketService)
 
   // Staff portal routes

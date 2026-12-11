@@ -5,6 +5,7 @@ export const PATHS = {
   STAFF_LANDING_PAGE: '/staff-canteen',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
   ORDER_SUBMITTED_CONFIRMATION_PAGE: '/canteen/order-submitted',
+  REVIEW_ORDER_PAGE: '/canteen/review-order',
 
   // BACKEND API
   CREATE_MEDUSA_USER: '/api/create-medusa-user',
