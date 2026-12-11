@@ -99,4 +99,21 @@ describe('DigitalCanteenApiClient', () => {
       expect(nock.isDone()).toBe(true)
     })
   })
+
+  describe('getProduct', () => {
+    it('should make a GET request to /api/products/{handle} for one product', async () => {
+      mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
+      const response = { product: { id: 'prod_1st-class-stamp', handle: '1st-class-stamp' } }
+
+      nock(config.apis.digitalCanteenApi.url)
+        .get('/api/products/1st-class-stamp')
+        .query({ prisonId: 'HEI' })
+        .reply(200, response)
+
+      const result = await digitalPinPhoneApiClient.getProduct({ prisonId: 'HEI', handle: '1st-class-stamp' })
+
+      expect(nock.isDone()).toBe(true)
+      expect(result).toEqual(response)
+    })
+  })
 })

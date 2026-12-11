@@ -1,6 +1,7 @@
 // eslint-disable-next-line import/prefer-default-export
 export const PATHS = {
   LANDING_PAGE: '/canteen',
+  BASKET: '/canteen/basket',
   PRODUCT_DETAILS_PAGE: '/canteen/product/:id',
   STAFF_LANDING_PAGE: '/staff-canteen',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
@@ -15,6 +16,7 @@ export const PATHS = {
   REMOVE_BASKET: '/api/remove-basket',
   PRODUCT_CATEGORIES: '/api/product-categories',
   PRODUCTS: '/api/products',
+  PRODUCT: '/api/products/:handle',
   RETRIEVE_CONTACTS: '/api/prisoner-contacts/:prisonerNumber',
   RETRIEVE_PRISONER_BALANCES: '/api/prisoner-balance/:prisonNumber',
 }

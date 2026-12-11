@@ -53,6 +53,11 @@ Page views and form submissions are audited to the HMPPS staff and prisoner audi
 - Testing locally, against fake queues (ElasticMQ): [docs/AUDIT_LOCAL_TESTING.md](docs/AUDIT_LOCAL_TESTING.md)
 - In dev and test, against the real queues: [docs/AUDIT_DEV_TEST_QUEUES.md](docs/AUDIT_DEV_TEST_QUEUES.md)
 
+### Basket
+
+- Adding, changing and removing products on any page, the same way everywhere:
+  [docs/BASKET_CONTROLS.md](docs/BASKET_CONTROLS.md)
+
 ### Installing dependencies
 
 By default no pre or post install scripts will be run during `npm install`.

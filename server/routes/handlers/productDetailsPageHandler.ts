@@ -1,11 +1,25 @@
 import { Request, Response } from 'express'
+import createError from 'http-errors'
 import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
 import { Page } from '../../services/auditService'
 import TelemetryService from '../../services/telemetryService'
+import ProductCatalogueService from '../../services/productCatalogueService'
+import BasketService from '../../services/basketService'
 import { PageHandler } from '../interfaces/pageHandler'
 
+// Ingredients and nutrition aren't in the product catalogue API yet, so every product shows this example until they are
+const EXAMPLE_INGREDIENTS =
+  'Water, Orange Fruit from Concentrate (20%), Acid (Citric Acid), Acidity Regulator (Sodium Citrate),' +
+  ' Natural Orange Flavouring with other Natural Flavourings, Sweeteners (Acesulfame K, Sucralose), ' +
+  'Stabilisers (Cellulose Gum, Sucrose Acetate Isobutyrate), Preservatives (Potassium Sorbate, ' +
+  'Sodium Metabisulphite), Emulsifier (Glycerol Esters of Wood Rosins), Natural Colour (Carotenes)'
+
 export default class ProductDetailsPageHandler implements PageHandler {
-  constructor(private readonly telemetryService: TelemetryService) {}
+  constructor(
+    private readonly telemetryService: TelemetryService,
+    private readonly productCatalogueService: ProductCatalogueService,
+    private readonly basketService: BasketService,
+  ) {}
 
   public PAGE_NAME = Page.PRODUCT_DETAILS_PAGE
 
@@ -15,10 +29,15 @@ export default class ProductDetailsPageHandler implements PageHandler {
       prisonCode: user.establishment.agency_id,
     })
 
-    const basket = {
-      total: '0.70',
-      itemCount: 1,
+    const product = await this.productCatalogueService.getProduct({
+      prisonId: user.establishment.agency_id,
+      handle: req.params.id as string,
+    })
+    if (!product) {
+      // E.g. an old or mistyped link, or a product the prison doesn't sell
+      throw createError(404, 'Product not found')
     }
+    const [productWithQuantity] = await this.basketService.withQuantities(req.session, [product])
 
     const nutritionDetails = {
       description: 'per 250ml serving (diluted) Typical Values',
@@ -58,22 +77,17 @@ export default class ProductDetailsPageHandler implements PageHandler {
     }
 
     const productDetails = {
-      productName: 'Eco Orange Squash 1L (V)',
-      productDescription: 'Concentrate orange squash with 30% fruit from concentrate and puree with sweeteners',
-      productPrice: '0.70',
-      ingredients:
-        'Water, Orange Fruit from Concentrate (20%), Acid (Citric Acid), Acidity Regulator (Sodium Citrate),' +
-        ' Natural Orange Flavouring with other Natural Flavourings, Sweeteners (Acesulfame K, Sucralose), ' +
-        'Stabilisers (Cellulose Gum, Sucrose Acetate Isobutyrate), Preservatives (Potassium Sorbate, ' +
-        'Sodium Metabisulphite), Emulsifier (Glycerol Esters of Wood Rosins), Natural Colour (Carotenes)',
-      allergens: 'No allergens',
+      ...productWithQuantity,
+      ingredients: EXAMPLE_INGREDIENTS,
       nutritionDetails,
     }
 
     return res.render('pages/product-details-page', {
       userName: res.locals.user.displayName,
       productDetails,
-      basket,
+      basket: await this.basketService.getSummary(req.session),
+      // Where the basket control returns to after a change: this page
+      returnTo: req.originalUrl,
     })
   }
 }

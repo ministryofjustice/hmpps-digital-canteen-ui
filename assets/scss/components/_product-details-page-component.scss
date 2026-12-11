@@ -12,34 +12,6 @@
   padding-bottom: 40px;
 }
 
-.quantity-selector {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid #0b0c0c;
-}
-
-.quantity-btn {
-  width: 32px;
-  height: 32px;
-  border: none;
-  background: #f3f2f1;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.quantity-btn:hover {
-  background: #dbdad9;
-}
-
-.quantity-value {
-  width: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-left: 1px solid #0b0c0c;
-  border-right: 1px solid #0b0c0c;
-  line-height: 32px;
-}
-
 .product-image {
   width: 250px;
   height: 250px;
@@ -74,10 +46,6 @@
   font-size: 15px;
   font-weight: 700;
   margin-bottom: 4px;
-}
-
-.quantity-selector--hidden {
-  display: none;
 }
 
 .product-row {

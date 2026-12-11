@@ -1,7 +1,8 @@
 {% extends "../partials/layout.njk" %}
 {% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "../components/quantity-selector.njk" import quantitySelector %}
+{% from "../components/basket-control.njk" import basketControl %}
+{% from "../components/basket-summary-card.njk" import basketSummaryCard %}
 
 {% set homeLinkHref = launchpadHome %}
 {% set pageTitle = userName + "'s Canteen" %}
@@ -21,7 +22,7 @@
                     href: "/"
                   },
                   {
-                    text: productDetails.productName,
+                    text: productDetails.title,
                     href: undefined
                   }
                 ]
@@ -32,27 +33,12 @@
     </div>
 
   <div class="govuk-grid-column-one-quarter govuk-!-margin-top-6">
-               <div class="summary-card summary-card--primary">
-                    <div class="summary-icon">
-                      <svg class="icon-basket" fill="none" width="800px" height="800px" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
-                        <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="straight" stroke-linejoin="round">
-                        <path d="M3 9h24l-3 18H6L3 9z"/>
-                        <path d="M2 9h26"/>
-                        <path d="M10 14v9m5-9v9m5-9v9"/>
-                        <path d="M8 9l7-8 7 8"/></g>
-                      </svg>
-                    </div>
-                    <div>
-                      <span class="summary-label">
-                        Basket total ({{ basket.itemCount }} items)
-                      </span>
-                      <span class="summary-value">
-                        £ {{ basket.total | default('0.00') }}
-                      </span>
-                    </div>
-                  </div>
-               </div>
+    {{ basketSummaryCard(basket) }}
   </div>
+</div>
+
+{# Read out by screen readers when the basket changes: set by assets/js/basketControls.ts #}
+<p class="govuk-visually-hidden" aria-live="polite" data-basket-status></p>
 
   {{ govukButton({
     text: "Back to all products",
@@ -72,26 +58,28 @@
 
      <div class="product-row">
          <div class="product-image-container">
-           <img
-             src="/assets/images/eco-orange-squash.png"
-             alt="Eco Orange Squash 1L"
-             class="product-image">
+           {# Decorative, as the heading next to it names the product, as on the product cards #}
+           {% if productDetails.imageUrl %}
+             <img src="{{ productDetails.imageUrl }}" alt="" class="product-image">
+           {% endif %}
          </div>
 
          <div class="product-details">
 
        <h2 class="govuk-heading-l govuk-!-margin-bottom-2">
-         {{ productDetails.productName }}
+         {{ productDetails.title }}
        </h2>
 
        <p class="govuk-body" style="font-size: 18px;">
-         {{ productDetails.productDescription }}
+         {{ productDetails.description }}
        </p>
 
        <p class="govuk-heading-l govuk-!-font-weight-bold govuk-!-margin-bottom-5">
-         £{{ productDetails.productPrice }}
+         {{ productDetails.price }}
        </p>
-       {{ quantitySelector() }}
+       {% if productDetails.variantId %}
+         {{ basketControl(productDetails, csrfToken, returnTo) }}
+       {% endif %}
      </div>
    </div>
 
@@ -125,5 +113,4 @@
          </div>
    </div>
 </div>
- <script src="{{ '/assets/js/updateProductQuantity.js' | assetMap }}"></script>
 {% endblock %}

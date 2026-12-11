@@ -13,6 +13,7 @@ import setUpWebSession from '../../middleware/setUpWebSession'
 import { DigitalCanteenApiClient } from '../../data'
 import CanteenService from '../../services/canteenService'
 import TelemetryService from '../../services/telemetryService'
+import BasketService from '../../services/basketService'
 import { ApplicationInfo } from '../../applicationInfo'
 import { PortalType } from '../../@types/portalTypes'
 
@@ -114,5 +115,7 @@ export function appWithAllRoutes({
   userSupplier?: () => HmppsUser
   portalType?: PortalType
 }): Express {
-  return appSetup(services as Services, production, userSupplier, portalType)
+  // The session basket, with the test's product catalogue, unless the test gives its own
+  const basketService = services.basketService ?? new BasketService(services.productCatalogueService)
+  return appSetup({ ...services, basketService } as Services, production, userSupplier, portalType)
 }
