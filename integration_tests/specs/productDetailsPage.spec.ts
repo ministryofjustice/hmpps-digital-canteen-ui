@@ -1,13 +1,18 @@
 import { expect, test } from '@playwright/test'
-import { loginWithPrisonerAuth } from '../testUtils'
+import { loginWithPrisonerAuth, resetStubs } from '../testUtils'
 import ProductDetailsPage from '../pages/productDetailsPage'
+import digitalCanteenApi from '../mockApis/digitalCanteenApi'
 import config from '../../server/config'
 import { PATHS } from '../../server/constants/paths'
 
+// A product in the app's mock API responses (server/data/mocks)
+const PRODUCT_PAGE = '/canteen/product/1st-class-stamp'
+
 test.describe('Canteen Product details page', () => {
   test.beforeEach(async ({ page }) => {
+    await resetStubs()
     await loginWithPrisonerAuth(page)
-    await page.goto('/canteen/product/:id')
+    await page.goto(PRODUCT_PAGE)
   })
 
   test('can see page heading with username', async ({ page }) => {
@@ -18,14 +23,14 @@ test.describe('Canteen Product details page', () => {
 
     await expect(page.getByRole('link', { name: 'Canteen' })).toHaveAttribute('href', '/')
 
-    await expect(page.locator('.govuk-breadcrumbs__list-item').last()).toContainText('Eco Orange Squash 1L (V)')
+    await expect(page.locator('.govuk-breadcrumbs__list-item').last()).toContainText('1st Class Stamp')
   })
 
   test('can see basket summary card', async ({ page }) => {
     const productDetailsPage = await ProductDetailsPage.verifyOnPage(page)
     await expect(productDetailsPage.basketImage).toBeVisible()
-    await expect(productDetailsPage.summaryCard).toContainText('Basket total')
-    await expect(productDetailsPage.summaryCard).toContainText('£')
+    await expect(productDetailsPage.basketLabel).toHaveText('Basket total (0 items)')
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 0.00')
   })
 
   test('can see back to all products link', async ({ page }) => {
@@ -42,19 +47,78 @@ test.describe('Canteen Product details page', () => {
   test('displays product information', async ({ page }) => {
     const productDetailsPage = await ProductDetailsPage.verifyOnPage(page)
     await expect(productDetailsPage.productImage).toBeVisible()
-    await expect(productDetailsPage.productName).toBeVisible()
+    await expect(productDetailsPage.productName).toHaveText('1st Class Stamp')
     await expect(productDetailsPage.productDescription).toBeVisible()
-    await expect(productDetailsPage.productPrice).toBeVisible()
+    await expect(productDetailsPage.productPrice).toHaveText('£0.63')
     await expect(productDetailsPage.addToBasketButton).toBeVisible()
     await expect(productDetailsPage.ingredientsSection).toBeVisible()
     await expect(productDetailsPage.allergensSection).toBeVisible()
     await expect(productDetailsPage.nutritionSection).toBeVisible()
   })
 
-  test('shows quantity controls after clicking add to basket', async ({ page }) => {
+  test('adding the product shows its quantity and updates the basket total, without reloading', async ({ page }) => {
+    const productDetailsPage = await ProductDetailsPage.verifyOnPage(page)
+    await page.evaluate(() => {
+      ;(window as unknown as { notReloaded: boolean }).notReloaded = true
+    })
+
+    await productDetailsPage.addToBasketButton.click()
+    await expect(productDetailsPage.quantity).toHaveText('1 in basket')
+    await expect(productDetailsPage.basketLabel).toHaveText('Basket total (1 item)')
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 0.63')
+
+    await productDetailsPage.increaseQuantityButton.click()
+    await expect(productDetailsPage.quantity).toHaveText('2 in basket')
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 1.26')
+
+    await productDetailsPage.decreaseQuantityButton.click()
+    await productDetailsPage.decreaseQuantityButton.click()
+    await expect(productDetailsPage.addToBasketButton).toBeVisible()
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 0.00')
+
+    expect(await page.evaluate(() => (window as unknown as { notReloaded?: boolean }).notReloaded)).toBe(true)
+  })
+
+  test('the basket is the same on the Canteen home page', async ({ page }) => {
     const productDetailsPage = await ProductDetailsPage.verifyOnPage(page)
     await productDetailsPage.addToBasketButton.click()
-    await expect(productDetailsPage.decreaseQuantityButton).toBeVisible()
-    await expect(productDetailsPage.increaseQuantityButton).toBeVisible()
+    await expect(productDetailsPage.quantity).toHaveText('1 in basket')
+
+    // The home page shows the prisoner's spends balance
+    await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
+    await page.goto('/canteen?category=stamps-stationery-and-cards')
+    await expect(page.locator('[data-basket-label]')).toHaveText('Basket total (1 item)')
+    await expect(
+      page.locator('[data-qa="product-card"]', { hasText: '1st Class Stamp' }).locator('[data-qa="product-quantity"]'),
+    ).toHaveText('1 in basket')
+  })
+
+  test("shows page not found for a product that isn't in the catalogue", async ({ page }) => {
+    const response = await page.goto('/canteen/product/not-a-product')
+    expect(response?.status()).toEqual(404)
+  })
+})
+
+test.describe('Canteen Product details page without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test.beforeEach(async ({ page }) => {
+    await resetStubs()
+    await loginWithPrisonerAuth(page)
+    await page.goto(PRODUCT_PAGE)
+  })
+
+  test('the basket control works as a form, returning to the product page', async ({ page }) => {
+    let productDetailsPage = await ProductDetailsPage.verifyOnPage(page)
+
+    await productDetailsPage.addToBasketButton.click()
+
+    await expect(page).toHaveURL(/\/canteen\/product\/1st-class-stamp#basket-control-variant_1st-class-stamp$/)
+    productDetailsPage = await ProductDetailsPage.verifyOnPage(page)
+    await expect(productDetailsPage.quantity).toHaveText('1 in basket')
+    await expect(productDetailsPage.basketLabel).toHaveText('Basket total (1 item)')
+
+    await productDetailsPage.increaseQuantityButton.click()
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 1.26')
   })
 })

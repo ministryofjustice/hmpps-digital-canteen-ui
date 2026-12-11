@@ -1,0 +1,62 @@
+// A product's quantity in the basket, with buttons to remove or add one, as in the designs: [ − | 1 | + ]
+
+.app-quantity-selector {
+  display: inline-flex;
+  align-items: stretch;
+  border: $govuk-border-width-form-element solid govuk-functional-colour(input-border);
+}
+
+.app-quantity-selector__button {
+  @include govuk-font($size: 24, $weight: bold);
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 govuk-spacing(2);
+  border: 0;
+  color: govuk-functional-colour(text);
+  background-color: govuk-functional-colour(body-background);
+  cursor: pointer;
+
+  &:hover:not([disabled]) {
+    background-color: govuk-colour("black", $variant: "tint-95");
+  }
+
+  &:focus {
+    outline: $govuk-focus-width solid govuk-functional-colour(focus);
+    outline-offset: 0;
+    background-color: govuk-functional-colour(focus);
+    box-shadow: inset 0 0 0 2px govuk-functional-colour(focus-text);
+  }
+
+  &[disabled] {
+    color: govuk-functional-colour(secondary-text);
+    cursor: not-allowed;
+  }
+}
+
+.app-quantity-selector__value {
+  @include govuk-font($size: 19);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  border-right: $govuk-border-width-form-element solid govuk-functional-colour(input-border);
+  border-left: $govuk-border-width-form-element solid govuk-functional-colour(input-border);
+}
+
+// In review mode, e.g. at checkout: Remove, after the quantity. A button, as it changes the basket, styled as a link
+.app-basket-control--review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: govuk-spacing(3);
+}
+
+.app-basket-control__remove {
+  @include govuk-font($size: 19);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

@@ -3,7 +3,7 @@ import type DigitalCanteenApiClient from '../digitalCanteenApiClient'
 
 import catalogueData from './data/catalogue.json'
 import basketData from './data/basket.json'
-import { Product, ProductCategoriesResponse, ProductsResponse } from '../../model/medusa.product.model'
+import { Product, ProductCategoriesResponse, ProductResponse, ProductsResponse } from '../../model/medusa.product.model'
 import { GetBasketResponse } from '../../model/medusa.basket.model'
 import { BalanceResponse } from '../../model/canteen.model'
 
@@ -89,6 +89,19 @@ const digitalCanteenApiMocks: ApiMocks = {
         .filter(entry => !categoryId || entry.categoryId === categoryId)
         .map(entry => entry.product)
       return { products: copy(products.slice(offset, offset + limit)), count: products.length, offset, limit }
+    },
+  },
+
+  // CRC-1071 is UI only: the proposed endpoint for the product details page, and for the basket's prices
+  getProduct: {
+    realEndpointReady: false,
+    mock: async ({ handle }): Promise<ProductResponse> => {
+      const entry = catalogue.products.find(({ product }) => product.handle === handle)
+      if (!entry) {
+        // As the real client throws for a 404
+        throw Object.assign(new Error('Not Found'), { responseStatus: 404 })
+      }
+      return { product: copy(entry.product) }
     },
   },
 

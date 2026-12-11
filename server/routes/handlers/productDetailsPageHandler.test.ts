@@ -1,0 +1,91 @@
+import type { Express } from 'express'
+import request from 'supertest'
+import { appWithAllRoutes, user } from '../testutils/appSetup'
+import AuditService, { AuditAction, AuditOutcome, Page } from '../../services/auditService'
+import TelemetryService from '../../services/telemetryService'
+import ProductCatalogueService from '../../services/productCatalogueService'
+import digitalCanteenApiMocks from '../../data/mocks/digitalCanteenApiMocks'
+import { HmppsUser } from '../../interfaces/hmppsUser'
+
+jest.mock('../../services/auditService')
+jest.mock('../../services/telemetryService')
+
+const auditService = new AuditService(null) as jest.Mocked<AuditService>
+const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
+
+let app: Express
+
+beforeEach(() => {
+  app = appWithAllRoutes({
+    services: {
+      auditService,
+      telemetryService: new TelemetryService() as jest.Mocked<TelemetryService>,
+      // The mock API's catalogue, so the tests use the same products as dev
+      productCatalogueService: new ProductCatalogueService({
+        getProductCategories: digitalCanteenApiMocks.getProductCategories.mock,
+        getProducts: digitalCanteenApiMocks.getProducts.mock,
+        getProduct: digitalCanteenApiMocks.getProduct.mock,
+      }),
+    },
+    userSupplier: () => prisonerUser,
+  })
+})
+
+afterEach(() => {
+  jest.resetAllMocks()
+})
+
+const PAGE = '/canteen/product/1st-class-stamp'
+const firstClass = { variantId: 'variant_1st-class-stamp', handle: '1st-class-stamp' }
+
+describe('GET /canteen/product/:id', () => {
+  it('shows the product from the catalogue: its title, description, price, allergens and image', async () => {
+    const res = await request(app).get(PAGE).expect(200)
+
+    expect(res.text).toContain('John Smith&#39;s Canteen')
+    expect(res.text).toMatch(/govuk-breadcrumbs__list-item[^>]*>\s*1st Class Stamp/)
+    expect(res.text).toMatch(/<h2[^>]*>\s*1st Class Stamp\s*<\/h2>/)
+    expect(res.text).toContain('£0.63')
+    expect(res.text).toContain('No allergens')
+    expect(res.text).toContain('src="/assets/images/products/placeholder.svg"')
+  })
+
+  it('shows the standard basket control, which returns to this page, and the basket total', async () => {
+    const res = await request(app).get(PAGE).expect(200)
+
+    expect(res.text).toContain('id="basket-control-variant_1st-class-stamp"')
+    expect(res.text).toContain('name="handle" value="1st-class-stamp"')
+    expect(res.text).toContain(`name="returnTo" value="${PAGE}"`)
+    expect(res.text).toContain('data-basket-action="add"')
+    expect(res.text).toContain('Basket total (0 items)')
+    expect(res.text).not.toContain('updateProductQuantity')
+  })
+
+  it("shows the product's quantity and the basket total after it's added, without JavaScript", async () => {
+    const agent = request.agent(app)
+    await agent
+      .post('/canteen/basket')
+      .type('form')
+      .send({ ...firstClass, change: 'add', returnTo: PAGE })
+      .expect(303)
+      .expect('Location', `${PAGE}#basket-control-variant_1st-class-stamp`)
+
+    const res = await agent.get(PAGE).expect(200)
+
+    expect(res.text).toMatch(/data-qa="product-quantity">\s*1/)
+    expect(res.text).toContain('Basket total (1 item)')
+    expect(res.text).toContain('£ 0.63')
+  })
+
+  it("is a 404 for a product the prison doesn't sell", async () => {
+    await request(app).get('/canteen/product/not-a-product').expect(404)
+
+    expect(auditService.logEvent).toHaveBeenCalledWith(
+      AuditAction.VIEW,
+      Page.PRODUCT_DETAILS_PAGE,
+      AuditOutcome.FAILURE,
+      expect.anything(),
+      expect.anything(),
+    )
+  })
+})
