@@ -3,9 +3,11 @@ import { loginWithPrisonerAuth } from '../testUtils'
 import ReviewOrderPage from '../pages/reviewOrderPage'
 import config from '../../server/config'
 import { PATHS } from '../../server/constants/paths'
+import digitalCanteenApi from '../mockApis/digitalCanteenApi'
 
 test.describe('Review Order page', () => {
   test.beforeEach(async ({ page }) => {
+    await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
     await loginWithPrisonerAuth(page)
     await page.goto(PATHS.REVIEW_ORDER_PAGE)
   })
@@ -48,7 +50,7 @@ test.describe('Review Order page', () => {
     await expect(checkoutPage.summaryRows).toHaveCount(3)
 
     await expect(checkoutPage.summaryRows.nth(0)).toContainText('Spends')
-    await expect(checkoutPage.summaryRows.nth(0)).toContainText('£ 30.00')
+    await expect(checkoutPage.summaryRows.nth(0)).toContainText('£ 100.00')
 
     await expect(checkoutPage.summaryRows.nth(1)).toContainText('Basket total')
     await expect(checkoutPage.summaryRows.nth(1)).toContainText('£ 1.90')
