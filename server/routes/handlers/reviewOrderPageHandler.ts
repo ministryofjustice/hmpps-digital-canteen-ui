@@ -26,18 +26,18 @@ export default class ReviewOrderPageHandler implements PageHandler {
     const prisonerBalances = await this.canteenService.retrievePrisonerBalance(user.userId)
     const spendsBalanceInPounds = toPounds(prisonerBalances.spendsPence)
 
-    const basketItems = await this.basketService.getSummary(req.session)
-    const spendAfterOrder = Number(spendsBalanceInPounds) - Number(basketItems.total)
+    const basketSummary = await this.basketService.getSummary(req.session)
+    const spendAfterOrder = Number(spendsBalanceInPounds) - Number(basketSummary.total)
 
     const balance = {
       spendBalance: Number(spendsBalanceInPounds).toFixed(2),
-      totalBasketAmount: Number(basketItems.total).toFixed(2),
+      totalBasketAmount: Number(basketSummary.total).toFixed(2),
       spendsAfterOrder: Number(spendAfterOrder).toFixed(2),
     }
 
     return res.render('pages/review-order-page', {
       userName,
-      basketItems: basketItems.lines,
+      basketItems: basketSummary.items,
       balance,
       returnTo: req.originalUrl,
     })

@@ -42,7 +42,7 @@ export interface BasketSummary {
   total: string
   // e.g. 'Basket total (1 item)'
   label: string
-  lines: BasketLine[]
+  items: BasketLine[]
 }
 
 const newQuantity = (quantity: number, action: BasketAction): number => {
@@ -86,7 +86,7 @@ export const basketSummary = (basket: SessionBasket | undefined): BasketSummary 
   const itemCount = lines.reduce((total, line) => total + line.quantity, 0)
   const totalPence = lines.reduce((total, line) => total + line.quantity * line.unitPricePence, 0)
   return {
-    lines,
+    items: lines,
     itemCount,
     totalPence,
     total: (totalPence / 100).toFixed(2),

@@ -61,7 +61,7 @@ describe('BasketService', () => {
           totalPence: 63,
           total: '0.63',
           label: 'Basket total (1 item)',
-          lines: [
+          items: [
             {
               handle: '1st-class-stamp',
               image: null,

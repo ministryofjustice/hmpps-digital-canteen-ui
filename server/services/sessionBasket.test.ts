@@ -108,7 +108,7 @@ describe('sessionBasket', () => {
         totalPence: 0,
         total: '0.00',
         label: 'Basket total (0 items)',
-        lines: [],
+        items: [],
       })
     })
 
@@ -127,7 +127,7 @@ describe('sessionBasket', () => {
         totalPence: 201,
         total: '2.01',
         label: 'Basket total (3 items)',
-        lines: [
+        items: [
           {
             handle: '1st-class-stamp',
             quantity: 2,

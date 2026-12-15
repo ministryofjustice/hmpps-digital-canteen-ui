@@ -218,7 +218,7 @@ describe('POST /canteen/basket', () => {
           totalPence: 10,
           total: '0.10',
           label: 'Basket total (1 item)',
-          lines: [
+          items: [
             {
               handle: '10p-postage-stamp',
               image: '/assets/images/products/placeholder.svg',
