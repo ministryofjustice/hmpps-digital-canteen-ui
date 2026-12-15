@@ -116,12 +116,12 @@ describe('ProductCatalogueService', () => {
       expect(catalogue.products[0]).toMatchObject({ price: '', unitPricePence: null })
     })
 
-    it("shows no allergens line for a product whose allergens aren't known yet", async () => {
+    it('shows No allergens for a product with no allergen data', async () => {
       client.getPrisonProducts.mockResolvedValue(responseWith({ products: [{ ...stamp, allergens: null }] }))
 
       const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', page: 1 })
 
-      expect(catalogue.products[0].allergens).toEqual('')
+      expect(catalogue.products[0].allergens).toEqual('No allergens')
     })
   })
 
@@ -259,8 +259,8 @@ describe('formatAllergens', () => {
   it.each([
     [['Milk', 'Soya'], 'Contains: Milk, Soya'],
     [[], 'No allergens'],
-    [null, ''],
-    [undefined, ''],
+    [null, 'No allergens'],
+    [undefined, 'No allergens'],
   ])('formats %j as %j', (allergens, expected) => {
     expect(formatAllergens(allergens)).toEqual(expected)
   })

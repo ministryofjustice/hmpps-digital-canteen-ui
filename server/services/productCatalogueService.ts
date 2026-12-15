@@ -19,7 +19,7 @@ export interface ProductCard {
   productId: string
   href: string
   imageUrl: string | null
-  // Empty if not known yet
+  // e.g. 'Contains: milk, soya', or 'No allergens'
   allergens: string
   price: string
   variantId: string | null
@@ -71,12 +71,8 @@ export const formatCategoryName = (category: string): string => {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-// Empty if the allergens aren't known yet (null), so a product is never said to have none before it has been checked
-export const formatAllergens = (allergens: string[] | null | undefined): string => {
-  if (!allergens) return ''
-  if (allergens.length === 0) return 'No allergens'
-  return `Contains: ${allergens.join(', ')}`
-}
+export const formatAllergens = (allergens: string[] | null | undefined): string =>
+  allergens?.length ? `Contains: ${allergens.join(', ')}` : 'No allergens'
 
 export const productHref = (productId: string): string =>
   PATHS.PRODUCT_DETAILS_PAGE.replace(':id', encodeURIComponent(productId))

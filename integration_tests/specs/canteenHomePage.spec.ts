@@ -55,39 +55,34 @@ test.describe('Canteen home page', () => {
     const canteenPage = await CanteenHomePage.verifyOnPage(page)
 
     const categories = (await canteenPage.categories.allTextContents()).map(text => text.trim())
-    expect(categories).toEqual([
-      'All products (21)',
-      'Batteries (2)',
-      'Hot drinks (10)',
-      'Stamps stationery and cards (9)',
-    ])
-    await expect(canteenPage.activeCategory).toHaveText('All products (21)')
+    expect(categories).toEqual(['All products (14)', 'Batteries (4)', 'Hot drinks - tea (5)', 'Stamps (5)'])
+    await expect(canteenPage.activeCategory).toHaveText('All products (14)')
   })
 
   test('can see the products', async ({ page }) => {
     const canteenPage = await CanteenHomePage.verifyOnPage(page)
 
-    await expect(canteenPage.productsHeading).toHaveText('All products (21)')
+    await expect(canteenPage.productsHeading).toHaveText('All products (14)')
     await expect(canteenPage.productCards).toHaveCount(12)
 
     const stamp = canteenPage.productCards.first()
     await expect(stamp.getByRole('link', { name: '10p Postage Stamp' })).toHaveAttribute(
       'href',
-      '/canteen/product/prod_10p-postage-stamp',
+      '/canteen/product/prod_01M9WJNAFVMDABS95T39JD5N44',
     )
     await expect(stamp.getByText('No allergens')).toBeVisible()
     await expect(stamp.getByText('£0.10')).toBeVisible()
     await expect(stamp.getByRole('button', { name: 'Add to basket 10p Postage Stamp' })).toBeVisible()
   })
 
-  test("can see a category's products, with their allergens", async ({ page }) => {
-    await page.goto('/canteen?category=HOT_DRINKS')
+  test("can see a category's products", async ({ page }) => {
+    await page.goto('/canteen?category=HOT+DRINKS+-+TEA')
     const canteenPage = await CanteenHomePage.verifyOnPage(page)
 
-    await expect(canteenPage.productsHeading).toHaveText('Hot drinks (10)')
-    await expect(canteenPage.activeCategory).toHaveText('Hot drinks (10)')
-    await expect(canteenPage.productCards).toHaveCount(10)
-    await expect(canteenPage.productCard('Drinking Chocolate 400g').getByText('Contains: milk')).toBeVisible()
+    await expect(canteenPage.productsHeading).toHaveText('Hot drinks - tea (5)')
+    await expect(canteenPage.activeCategory).toHaveText('Hot drinks - tea (5)')
+    await expect(canteenPage.productCards).toHaveCount(5)
+    await expect(canteenPage.productCard('PG Tips 40s')).toBeVisible()
   })
 
   test('can see the page links', async ({ page }) => {

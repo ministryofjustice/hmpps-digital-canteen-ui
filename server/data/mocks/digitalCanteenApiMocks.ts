@@ -31,39 +31,29 @@ interface EndpointMock<Method> {
 
 type ApiMocks = { [Name in keyof ApiMethods]: EndpointMock<ApiMethods[Name]> }
 
-const slugify = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-
-// A category's selection category, as in product metadata, e.g. 'hot-drinks' is 'HOT_DRINKS'
-const selectionCategoryOf = (handle: string) => handle.toUpperCase().replace(/-/g, '_')
-
 // The catalogue as the API returns it, sorted by title: each product as the prison products list returns it, and as
 // getProduct returns it, with the same id, variant and price. Categories are sorted by name
 const catalogue = (() => {
   const entries = catalogueData.categories
     .flatMap(category =>
-      category.products.map(({ title, price, allergens }) => {
-        const slug = slugify(title)
+      category.products.map(({ id, variantId, title, description, price, allergens }) => {
         const listed: PrisonProduct = {
-          id: `prod_${slug}`,
+          id,
           title,
-          description: title,
+          description,
           thumbnail: '/assets/images/products/placeholder.svg',
-          selectionCategory: selectionCategoryOf(category.handle),
+          selectionCategory: category.name,
           allergens,
-          variantId: `variant_${slug}`,
+          variantId,
           price,
           currencyCode: 'gbp',
         }
         const product: Product = {
-          id: listed.id,
+          id,
           title,
-          description: title,
+          description,
           thumbnail: listed.thumbnail,
-          metadata: { allergens },
+          metadata: allergens ? { allergens } : null,
           variants: [{ id: listed.variantId, calculatedPrice: { calculatedAmount: price, currencyCode: 'gbp' } }],
         }
         return { listed, product }
@@ -72,7 +62,7 @@ const catalogue = (() => {
     .sort((a, b) => a.listed.title.localeCompare(b.listed.title, 'en'))
 
   const categories = catalogueData.categories
-    .map(category => ({ name: selectionCategoryOf(category.handle), count: category.products.length }))
+    .map(category => ({ name: category.name, count: category.products.length }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
 
   return { products: entries.map(entry => entry.listed), byId: entries.map(entry => entry.product), categories }
@@ -106,7 +96,6 @@ const digitalCanteenApiMocks: ApiMocks = {
     mock: async ({ productId }): Promise<ProductResponse> => {
       const product = catalogue.byId.find(p => p.id === productId)
       if (!product) {
-        console.log('HEERRREEEEEEE')
         // As the real client throws for a 404
         throw Object.assign(new Error('Not Found'), { responseStatus: 404 })
       }

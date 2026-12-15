@@ -83,23 +83,25 @@ describe('GET /canteen product catalogue', () => {
     it('lists All products, then each category with its count, with All products active', async () => {
       const items = categoryItems(await getPage('/canteen'))
 
-      expect(items).toHaveLength(14)
-      expect(items.slice(0, 3)).toEqual([
-        { text: 'All products (159)', href: '/canteen', active: true },
-        { text: 'Batteries (2)', href: '/canteen?category=BATTERIES', active: false },
-        { text: 'Biscuits and bakery (15)', href: '/canteen?category=BISCUITS_AND_BAKERY', active: false },
-      ])
-      expect(items.at(-1).text).toEqual('Toiletries and health (12)')
+      expect(items).toHaveLength(69)
+      expect(items[0]).toEqual({ text: 'All products (627)', href: '/canteen', active: true })
+      expect(items).toContainEqual({ text: 'Batteries (4)', href: '/canteen?category=BATTERIES', active: false })
+      expect(items).toContainEqual({
+        text: 'Confectionery - bags (15)',
+        href: '/canteen?category=CONFECTIONERY+-+BAGS',
+        active: false,
+      })
+      expect(items.at(-1).text).toEqual('Vaping (12)')
     })
 
     it('shows the selected category as active, and its products', async () => {
       const html = await getPage('/canteen?category=BATTERIES')
 
       expect(categoryItems(html).filter(item => item.active)).toEqual([
-        { text: 'Batteries (2)', href: '/canteen?category=BATTERIES', active: true },
+        { text: 'Batteries (4)', href: '/canteen?category=BATTERIES', active: true },
       ])
-      expect(productsHeading(html)).toEqual('Batteries (2)')
-      expect(productCards(html)).toHaveLength(2)
+      expect(productsHeading(html)).toEqual('Batteries (4)')
+      expect(productCards(html)).toHaveLength(4)
     })
   })
 
@@ -107,23 +109,23 @@ describe('GET /canteen product catalogue', () => {
     it('shows the All products header with the total count, and the first 12 products', async () => {
       const html = await getPage('/canteen')
 
-      expect(productsHeading(html)).toEqual('All products (159)')
+      expect(productsHeading(html)).toEqual('All products (627)')
       expect(productCards(html)).toHaveLength(12)
     })
 
     it('shows each product with its image, title link, allergens, price and add to basket button', async () => {
-      const card = productCards(await getPage('/canteen'))[0]
+      const card = productCards(await getPage('/canteen?category=STAMPS'))[0]
 
       expect(card).toContain(
         '<img class="app-product-card__image" src="/assets/images/products/placeholder.svg" alt=""',
       )
       expect(card).toMatch(
-        /<a class="govuk-link app-product-card__link" href="\/canteen\/product\/prod_10p-postage-stamp"[^>]*>10p Postage Stamp<\/a>/,
+        /<a class="govuk-link app-product-card__link" href="\/canteen\/product\/prod_01M9WJNAFVMDABS95T39JD5N44"[^>]*>10p Postage Stamp<\/a>/,
       )
       expect(card).toMatch(/data-qa="product-allergens">No allergens</)
       expect(card).toMatch(/data-qa="product-price">£0.10</)
       expect(card).toMatch(
-        /<form class="app-basket-control" id="basket-control-variant_10p-postage-stamp"[^>]*action="\/canteen\/basket"/,
+        /<form class="app-basket-control" id="basket-control-variant_01M9WJNB3Q0E108KPN8X2PHMD9"[^>]*action="\/canteen\/basket"/,
       )
       const addButton = card.match(/<button[^>]*data-basket-action="add"[^>]*>/)[0]
       expect(addButton).toContain('type="submit"')
@@ -132,11 +134,37 @@ describe('GET /canteen product catalogue', () => {
       expect(textOf(card.match(/<button[\s\S]*?<\/button>/)[0])).toEqual('Add to basket 10p Postage Stamp')
     })
 
-    it("shows a product's allergens", async () => {
-      const cards = productCards(await getPage('/canteen?category=SWEETS_AND_SNACKS'))
+    it("shows a product's allergens, once the API returns them", async () => {
+      // The mock catalogue has no allergen data (null), so give one product some
+      const client = mockProductCatalogueClient()
+      const withAllergens: ProductCatalogueClient = {
+        ...client,
+        getPrisonProducts: async productsRequest => {
+          const response = await client.getPrisonProducts(productsRequest)
+          response.products[0].allergens = ['milk', 'soya']
+          response.products[1].allergens = []
+          return response
+        },
+      }
+      const html = await request(
+        appWithAllRoutes({
+          services: {
+            auditService,
+            telemetryService,
+            productCatalogueService: new ProductCatalogueService(withAllergens),
+            canteenService,
+          },
+          userSupplier: () => prisonerUser,
+        }),
+      )
+        .get('/canteen?category=STAMPS')
+        .expect(200)
+        .then(res => res.text)
 
-      const chocolate = cards.find(card => card.includes('Milk Chocolate Bar'))
-      expect(chocolate).toMatch(/data-qa="product-allergens">Contains: milk, soya</)
+      const [first, second, third] = productCards(html)
+      expect(first).toMatch(/data-qa="product-allergens">Contains: milk, soya</)
+      expect(second).toMatch(/data-qa="product-allergens">No allergens</)
+      expect(third).toMatch(/data-qa="product-allergens">No allergens</)
     })
   })
 
@@ -144,28 +172,28 @@ describe('GET /canteen product catalogue', () => {
     it('links the pages, and the next page, from the first page', async () => {
       const html = await getPage('/canteen')
 
-      expect(paginationItems(html)).toEqual(['[1]', '2', '⋯', '14'])
+      expect(paginationItems(html)).toEqual(['[1]', '2', '⋯', '53'])
       expect(linkHref(html, 'govuk-pagination__next')).toEqual('/canteen?page=2')
       expect(html).not.toContain('govuk-pagination__prev')
     })
 
     it('shows the requested page', async () => {
-      const html = await getPage('/canteen?page=14')
+      const html = await getPage('/canteen?page=53')
 
       expect(productCards(html)).toHaveLength(3)
-      expect(paginationItems(html)).toEqual(['1', '⋯', '13', '[14]'])
-      expect(linkHref(html, 'govuk-pagination__prev')).toEqual('/canteen?page=13')
+      expect(paginationItems(html)).toEqual(['1', '⋯', '52', '[53]'])
+      expect(linkHref(html, 'govuk-pagination__prev')).toEqual('/canteen?page=52')
       expect(html).not.toContain('govuk-pagination__next')
     })
 
     it('keeps the selected category in the page links', async () => {
-      const html = await getPage('/canteen?category=CHILLED_AND_DAIRY')
+      const html = await getPage('/canteen?category=CHILLED')
 
-      expect(linkHref(html, 'govuk-pagination__next')).toEqual('/canteen?category=CHILLED_AND_DAIRY&page=2')
+      expect(linkHref(html, 'govuk-pagination__next')).toEqual('/canteen?category=CHILLED&page=2')
     })
 
     it.each([
-      ['/canteen?page=99', '/canteen?page=14'],
+      ['/canteen?page=99', '/canteen?page=53'],
       ['/canteen?category=BATTERIES&page=5', '/canteen?category=BATTERIES&page=1'],
     ])('redirects %s, past the last page, to the last page', async (url, lastPage) => {
       await request(app).get(url).expect(302).expect('Location', lastPage)

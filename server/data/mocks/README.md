@@ -38,8 +38,8 @@ When mocks are used, the app logs which, e.g. `Using mock API responses for: get
 |---|---|
 | `digitalCanteenApiMocks.ts` | A mock of every endpoint, and whether its real endpoint is ready |
 | `withMocks.ts` | Replaces the real client's methods with mocks, as above |
-| `data/catalogue.json` | The product catalogue from the UCD designs: 13 categories, 159 products. Allergens must be from the 14 UK food allergens |
-| `data/basket.json` | A basket of products from the catalogue |
+| `data/catalogue.json` | The product catalogue: CKI's 627 products in 68 selection categories|
+| `data/basket.json` | A basket of products from the catalogue, at its prices |
 
 Route tests use these mocks too (e.g. `server/routes/handlers/canteenHomePageCatalogue.test.ts`), so tests, local
 development and dev show the same data.

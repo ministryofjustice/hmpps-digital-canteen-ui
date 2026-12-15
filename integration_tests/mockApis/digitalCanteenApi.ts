@@ -369,51 +369,129 @@ const largeContactList = [
   },
 ]
 
-// Three of the app's mock catalogue's categories (server/data/mocks/data/catalogue.json), with the same titles, ids,
-// prices and allergens, so the basket, which looks products up in the app's mock, agrees with these: 21 products,
-// sorted by title as the API returns them
-const prisonProducts = (
-  [
-    ['AA Batteries 4 Pack', 'BATTERIES', 2.5, []],
-    ['AAA Batteries 4 Pack', 'BATTERIES', 2.5, []],
-    ['Coffee Granules 100g', 'HOT_DRINKS', 3.2, []],
-    ['Decaf Coffee Granules 100g', 'HOT_DRINKS', 3.4, []],
-    ['Drinking Chocolate 400g', 'HOT_DRINKS', 2.5, ['milk']],
-    ['Green Tea 20 Bags', 'HOT_DRINKS', 1.4, []],
-    ['Hot Malt Drink 300g', 'HOT_DRINKS', 3.1, ['cereals containing gluten', 'milk']],
-    ['Instant Cappuccino Sachets', 'HOT_DRINKS', 2.2, ['milk']],
-    ['Peppermint Tea 20 Bags', 'HOT_DRINKS', 1.3, []],
-    ['Powdered Milk 400g', 'HOT_DRINKS', 2.8, ['milk']],
-    ['Tea Bags 80 Pack', 'HOT_DRINKS', 2.6, []],
-    ['Whitener 200g', 'HOT_DRINKS', 1.5, ['milk']],
-    ['10p Postage Stamp', 'STAMPS_STATIONERY_AND_CARDS', 0.1, []],
-    ['1p Postage Stamp', 'STAMPS_STATIONERY_AND_CARDS', 0.01, []],
-    ['1st Class Stamp', 'STAMPS_STATIONERY_AND_CARDS', 0.63, []],
-    ['2nd Class Stamp', 'STAMPS_STATIONERY_AND_CARDS', 0.54, []],
-    ['A4 Lined Notepad', 'STAMPS_STATIONERY_AND_CARDS', 1.1, []],
-    ['Birthday Card', 'STAMPS_STATIONERY_AND_CARDS', 1.5, []],
-    ['Black Ballpoint Pens 4 Pack', 'STAMPS_STATIONERY_AND_CARDS', 1.0, []],
-    ['Envelopes 20 Pack', 'STAMPS_STATIONERY_AND_CARDS', 0.85, []],
-    ['Thank You Card', 'STAMPS_STATIONERY_AND_CARDS', 1.25, []],
-  ] as [string, string, number, string[]][]
-)
-  .map(([title, selectionCategory, price, allergens]) => {
-    const slug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-    return {
-      id: `prod_${slug}`,
-      title,
-      description: title,
-      thumbnail: '/assets/images/products/placeholder.svg',
-      selectionCategory,
-      allergens,
-      variantId: `variant_${slug}`,
-      price,
-      currencyCode: 'gbp',
-    }
-  })
+// Three of the app's mock catalogue's categories (server/data/mocks/data/catalogue.json), with the same ids, titles and
+// prices, so the basket, which looks products up in the app's mock, agrees with these: 14 products, sorted by title as
+// the API returns them. Allergens aren't known yet (null), as in Medusa
+const prisonProducts = [
+  {
+    id: 'prod_01M9WJNAFVVRX3V0QD58E8VTQ9',
+    variantId: 'variant_01M9WJNB3S9367A4H0VBCASWWS',
+    title: 'Alkaline AA Batteries 5pk',
+    description: 'Excelltec AA Batteries',
+    selectionCategory: 'BATTERIES',
+    price: 1.99,
+  },
+  {
+    id: 'prod_01M9WJNAFVWYP8GAVHW6G2308A',
+    variantId: 'variant_01M9WJNB3S3XAMK75R6K5DJPRW',
+    title: 'Alkaline AAA Battery 5pk',
+    description: 'Excelltec AAA Batteries',
+    selectionCategory: 'BATTERIES',
+    price: 1.99,
+  },
+  {
+    id: 'prod_01M9WJNAFVXXMVK52WZMY89ZB8',
+    variantId: 'variant_01M9WJNB3SZ8CW79D156D32992',
+    title: "Duracell AA Battery (4's)",
+    description: 'Duracell Plus Power Boost AA',
+    selectionCategory: 'BATTERIES',
+    price: 5,
+  },
+  {
+    id: 'prod_01M9WJNAFV7T815D4V7ZNKE9EZ',
+    variantId: 'variant_01M9WJNB3SMJ57SVW5EAFJ2PMH',
+    title: "Duracell AAA Battery (4's)",
+    description: 'Duracell Plus Powr Boost AAA',
+    selectionCategory: 'BATTERIES',
+    price: 5,
+  },
+  {
+    id: 'prod_01M9WJNAFX2E00H8257ZQXM84Q',
+    variantId: 'variant_01M9WJNB3X1PFE404JZPX79XEJ',
+    title: 'LF FT Camomile Tea 20s',
+    description: 'Lichfields FT Camomile Tea',
+    selectionCategory: 'HOT DRINKS - TEA',
+    price: 1.99,
+  },
+  {
+    id: 'prod_01M9WJNAFXFWQV5MPTHZNYZG78',
+    variantId: 'variant_01M9WJNB3X812VK3W3Q2TWMGH6',
+    title: 'LF Peppermint Tea 20s',
+    description: 'LF Peppermint Tea',
+    selectionCategory: 'HOT DRINKS - TEA',
+    price: 1.99,
+  },
+  {
+    id: 'prod_01M9WJNAFXA0EMFXP7JSQ57QGW',
+    variantId: 'variant_01M9WJNB3XH446TW2VWD4VQWQ2',
+    title: 'PG Tips 40s',
+    description: 'RCP PG Tips PM175',
+    selectionCategory: 'HOT DRINKS - TEA',
+    price: 1.75,
+  },
+  {
+    id: 'prod_01M9WJNAFXTC2Z9K87Z0DT3ZP2',
+    variantId: 'variant_01M9WJNB3X4TS8TRZDJG0J902K',
+    title: 'Tetley Tea Original 80s',
+    description: 'Tetley Tea Original 80s',
+    selectionCategory: 'HOT DRINKS - TEA',
+    price: 3.35,
+  },
+  {
+    id: 'prod_01M9WJNAFXWDV76BA0H9NNWBNP',
+    variantId: 'variant_01M9WJNB3XME0KF2QP686Q7SBQ',
+    title: 'Yorkshire Tea 40s',
+    description: 'Yorkshire Tea Bags PM235',
+    selectionCategory: 'HOT DRINKS - TEA',
+    price: 2.35,
+  },
+  {
+    id: 'prod_01M9WJNAFVMDABS95T39JD5N44',
+    variantId: 'variant_01M9WJNB3Q0E108KPN8X2PHMD9',
+    title: '10p Postage Stamp',
+    description: '10p Postage Stamp Sheet 25s',
+    selectionCategory: 'STAMPS',
+    price: 0.1,
+  },
+  {
+    id: 'prod_01M9WJNAFTG8656JNYRYSDSJCP',
+    variantId: 'variant_01M9WJNB3QVH6W87FZ7A075GRZ',
+    title: '1p Postage Stamp',
+    description: '1p Postage Stamp Sheet  25s',
+    selectionCategory: 'STAMPS',
+    price: 0.01,
+  },
+  {
+    id: 'prod_01M9WJNAFV6306QJT1DK9XM24C',
+    variantId: 'variant_01M9WJNB3Q4SVVVGH9B7049JCF',
+    title: '1st Class Stamp',
+    description: 'RCP 1st class Postage Stamp Sheet 50s',
+    selectionCategory: 'STAMPS',
+    price: 1.7,
+  },
+  {
+    id: 'prod_01M9WJNAFV283WD70EHRZPPY26',
+    variantId: 'variant_01M9WJNB3QEG3519NFG41Z3VS8',
+    title: '2nd Class Stamp',
+    description: '2nd class Postage Stamp Sheet 50s',
+    selectionCategory: 'STAMPS',
+    price: 0.87,
+  },
+  {
+    id: 'prod_01M9WJNAFV1TXGDYE79D3XD13T',
+    variantId: 'variant_01M9WJNB3Q40HVBRXQ9CES09KB',
+    title: 'Large 2nd Class Stamp',
+    description: 'Large 2nd Class Stamp Sheet',
+    selectionCategory: 'STAMPS',
+    price: 1.55,
+  },
+]
+  .map(product => ({
+    ...product,
+    thumbnail: '/assets/images/products/placeholder.svg',
+    allergens: null as string[] | null,
+    currencyCode: 'gbp',
+  }))
   .sort((a, b) => a.title.localeCompare(b.title, 'en'))
 
 const prisonProductCategories = [...new Set(prisonProducts.map(product => product.selectionCategory))]

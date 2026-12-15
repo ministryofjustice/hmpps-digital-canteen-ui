@@ -16,8 +16,8 @@ jest.mock('../services/telemetryService')
 const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
 
 // What the basket controls send: the product and the change, not its title or price, which come from the catalogue
-const stamp = { variantId: 'variant_10p-postage-stamp', productId: 'prod_10p-postage-stamp' }
-const firstClass = { variantId: 'variant_1st-class-stamp', productId: 'prod_1st-class-stamp' }
+const stamp = { variantId: 'variant_01M9WJNB3Q0E108KPN8X2PHMD9', productId: 'prod_01M9WJNAFVMDABS95T39JD5N44' }
+const firstClass = { variantId: 'variant_01M9WJNB3Q4SVVVGH9B7049JCF', productId: 'prod_01M9WJNAFV6306QJT1DK9XM24C' }
 
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 
@@ -66,7 +66,7 @@ describe('POST /canteen/basket', () => {
         .expect(303)
         .expect(
           'Location',
-          '/canteen?category=stamps-stationery-and-cards&page=1#basket-control-variant_10p-postage-stamp',
+          '/canteen?category=stamps-stationery-and-cards&page=1#basket-control-variant_01M9WJNB3Q0E108KPN8X2PHMD9',
         )
     })
 
@@ -123,7 +123,7 @@ describe('POST /canteen/basket', () => {
         .type('form')
         .send({ ...firstClass, change: 'increase' })
 
-      expect(basketCard((await agent.get('/canteen')).text)).toEqual('Basket total (3 items) £ 1.36')
+      expect(basketCard((await agent.get('/canteen')).text)).toEqual('Basket total (3 items) £ 3.50')
     })
 
     it("uses the catalogue's title and price, ignoring any sent with the form", async () => {
@@ -160,7 +160,7 @@ describe('POST /canteen/basket', () => {
         .expect(303)
 
       const html = (await agent.get('/canteen')).text
-      expect(basketCard(html)).toEqual('Basket total (1 item) £ 0.63')
+      expect(basketCard(html)).toEqual('Basket total (1 item) £ 1.70')
       expect(control(html, stamp.variantId)).toContain('data-basket-action="add"')
     })
 
@@ -168,9 +168,12 @@ describe('POST /canteen/basket', () => {
       await browser()
         .post('/canteen/basket')
         .type('form')
-        .send({ ...stamp, change: 'add', returnTo: '/canteen/product/prod_10p-postage-stamp' })
+        .send({ ...stamp, change: 'add', returnTo: '/canteen/product/prod_01M9WJNAFVMDABS95T39JD5N44' })
         .expect(303)
-        .expect('Location', '/canteen/product/prod_10p-postage-stamp#basket-control-variant_10p-postage-stamp')
+        .expect(
+          'Location',
+          '/canteen/product/prod_01M9WJNAFVMDABS95T39JD5N44#basket-control-variant_01M9WJNB3Q0E108KPN8X2PHMD9',
+        )
     })
 
     it("returns to the page, not a removed product's control, from the basket's review", async () => {
@@ -208,7 +211,7 @@ describe('POST /canteen/basket', () => {
         .expect('Content-Type', /json/)
 
       expect(res.body).toEqual({
-        html: expect.stringContaining('id="basket-control-variant_10p-postage-stamp"'),
+        html: expect.stringContaining('id="basket-control-variant_01M9WJNB3Q0E108KPN8X2PHMD9"'),
         quantity: 1,
         title: '10p Postage Stamp',
         lineTotal: '£0.10',
@@ -216,7 +219,7 @@ describe('POST /canteen/basket', () => {
       })
       expect(res.body.html).toMatch(/data-qa="product-quantity">\s*1/)
       expect(res.body.html).toContain('name="returnTo" value="/canteen?page=2"')
-      expect(res.body.html).toContain('name="productId" value="prod_10p-postage-stamp"')
+      expect(res.body.html).toContain('name="productId" value="prod_01M9WJNAFVMDABS95T39JD5N44"')
       expect(res.body.html).not.toContain('data-basket-action="remove"')
     })
 
@@ -239,7 +242,7 @@ describe('POST /canteen/basket', () => {
         .set('Accept', 'application/json')
         .type('form')
         .send({ ...firstClass, change: 'increase', mode: 'review' })
-      expect(increase.body.lineTotal).toEqual('£1.26')
+      expect(increase.body.lineTotal).toEqual('£3.40')
       expect(increase.body.html).not.toMatch(/value="decrease"[^>]*disabled/)
 
       const remove = await agent
@@ -335,7 +338,7 @@ describe('safeReturnTo', () => {
     ['https://example.com/canteen', '/canteen'],
     ['//example.com/canteen', '/canteen'],
     ['/canteen/../staff-canteen', '/canteen'],
-    ['/canteen/product/prod_1st-class-stamp', '/canteen/product/prod_1st-class-stamp'],
+    ['/canteen/product/prod_01M9WJNAFV6306QJT1DK9XM24C', '/canteen/product/prod_01M9WJNAFV6306QJT1DK9XM24C'],
     ['/canteen/basket', '/canteen'],
     ['/canteen-other', '/canteen'],
     ['/staff-canteen', '/canteen'],
