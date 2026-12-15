@@ -40,37 +40,13 @@ export interface PrisonProductsResponse {
   offset: number
 }
 
-/*
- * One product: the proposed Digital Canteen API contract, to agree with the API team. Based on Medusa's store API, with
- * camelCase field names
- */
-export interface ProductVariant {
-  id: string
-  // In pounds, e.g. 0.63. Medusa v2 amounts are not in pence
-  calculatedPrice: {
-    calculatedAmount: number
-    currencyCode: string
-  }
-}
-
-export interface Product {
-  id: string
-  title: string
-  description: string | null
-  thumbnail: string | null
-  metadata: {
-    // Not a Medusa field: stored in product metadata until the allergen data model is agreed
-    allergens?: string[]
-  } | null
-  variants: ProductVariant[]
-}
-
-// GET /api/products/{productId}: one product, by the id in its page's URL. A 404 if the prison doesn't sell it
+// GET /api/products/{productId}: one product, by the id in its page's URL, as the prison products list returns it. A
+// 404 if the prison doesn't sell it. The proposed contract: the real endpoint doesn't exist yet
 export interface ProductRequest {
   prisonId: string
   productId: string
 }
 
 export interface ProductResponse {
-  product: Product
+  product: PrisonProduct
 }

@@ -87,9 +87,6 @@ describe('digitalCanteenApiMocks', () => {
         products.map(async listed => {
           const { product } = await mocks.getProduct.mock({ prisonId: 'CKI', productId: listed.id })
           expect(product.id).toEqual(listed.id)
-          expect(product.variants[0].id).toEqual(listed.variantId)
-          expect(product.variants[0].calculatedPrice.calculatedAmount).toEqual(listed.price)
-          expect(product.metadata?.allergens ?? null).toEqual(listed.allergens)
         }),
       )
     })

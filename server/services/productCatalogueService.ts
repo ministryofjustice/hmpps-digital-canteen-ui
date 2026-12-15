@@ -1,6 +1,6 @@
 import type DigitalCanteenApiClient from '../data/digitalCanteenApiClient'
 import { PATHS } from '../constants/paths'
-import { PrisonProduct, PrisonProductCategory, Product } from '../model/medusa.product.model'
+import { PrisonProduct, PrisonProductCategory } from '../model/medusa.product.model'
 
 // The API client calls this service needs
 export type ProductCatalogueClient = Pick<DigitalCanteenApiClient, 'getPrisonProducts' | 'getProduct'>
@@ -80,7 +80,6 @@ export const productHref = (productId: string): string =>
 const toPence = (amount: number | null | undefined): number | null =>
   amount === null || amount === undefined ? null : Math.round(amount * 100)
 
-// A product in the prison products list as a card
 const toProductCard = (product: PrisonProduct): ProductCard => ({
   title: product.title,
   productId: product.id,
@@ -92,28 +91,11 @@ const toProductCard = (product: PrisonProduct): ProductCard => ({
   unitPricePence: toPence(product.price),
 })
 
-// A product from getProduct as a card
-const productToCard = (product: Product): ProductCard => {
-  const variant = product.variants[0]
-  return {
-    title: product.title,
-    productId: product.id,
-    href: productHref(product.id),
-    imageUrl: product.thumbnail,
-    allergens: formatAllergens(product.metadata?.allergens),
-    price: formatPrice(variant?.calculatedPrice.calculatedAmount),
-    variantId: variant?.id ?? null,
-    unitPricePence: toPence(variant?.calculatedPrice.calculatedAmount),
-  }
-}
-
 export default class ProductCatalogueService {
   constructor(private readonly productCatalogueClient: ProductCatalogueClient) {}
 
   /**
-   * A product, by the id in its page's URL, e.g. prod_01M9G6KTGC36AZZ5XC3KKH06F5. Undefined if the prison doesn't sell it, e.g. from
-   * an old or mistyped link. The basket uses it too, so a product's title and price come from the catalogue, never the
-   * browser
+   * A product, by the id in its page's URL, e.g. prod_01M9G6KTGC36AZZ5XC3KKH06F5.
    */
   async getProduct({
     prisonId,
@@ -124,7 +106,7 @@ export default class ProductCatalogueService {
   }): Promise<ProductDetails | undefined> {
     try {
       const { product } = await this.productCatalogueClient.getProduct({ prisonId, productId })
-      return { ...productToCard(product), description: product.description ?? '' }
+      return { ...toProductCard(product), description: product.description ?? '' }
     } catch (error) {
       if (error.responseStatus === 404) return undefined
       throw error
@@ -141,12 +123,9 @@ export default class ProductCatalogueService {
         offset: (requestedPage - 1) * PRODUCTS_PER_PAGE,
       })
 
-    // Categories are upper case, e.g. BATTERIES, but a link may have been typed or changed
     const requestedCategory = category?.trim().toUpperCase() || undefined
     let response = await getPrisonProducts(requestedCategory)
 
-    // The response has every category, whichever was requested, so it shows if the requested one is known. If not,
-    // e.g. from an old link, all products are shown, as with no category
     const isKnown = (name?: string) => response.categories.some(productCategory => productCategory.name === name)
     const selectedCategory = isKnown(requestedCategory) ? requestedCategory : undefined
     if (requestedCategory && !selectedCategory) {

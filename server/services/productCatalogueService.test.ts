@@ -6,7 +6,7 @@ import ProductCatalogueService, {
   ProductCatalogueClient,
   PRODUCTS_PER_PAGE,
 } from './productCatalogueService'
-import { PrisonProduct, PrisonProductCategory, PrisonProductsResponse, Product } from '../model/medusa.product.model'
+import { PrisonProduct, PrisonProductCategory, PrisonProductsResponse } from '../model/medusa.product.model'
 
 const categories: PrisonProductCategory[] = [
   { name: 'BATTERIES', count: 2 },
@@ -25,16 +25,6 @@ const stamp: PrisonProduct = {
   currencyCode: 'gbp',
 }
 
-// The same product, as getProduct returns it
-const stampProduct: Product = {
-  id: 'prod_1',
-  title: '1st Class Stamp',
-  description: '1st Class Stamp',
-  thumbnail: '/assets/images/products/stamp.png',
-  metadata: { allergens: [] },
-  variants: [{ id: 'variant_1', calculatedPrice: { calculatedAmount: 0.63, currencyCode: 'gbp' } }],
-}
-
 const responseWith = (response: Partial<PrisonProductsResponse> = {}): PrisonProductsResponse => ({
   products: [stamp],
   categories,
@@ -51,7 +41,7 @@ describe('ProductCatalogueService', () => {
   beforeEach(() => {
     client = {
       getPrisonProducts: jest.fn().mockResolvedValue(responseWith()),
-      getProduct: jest.fn().mockResolvedValue({ product: stampProduct }),
+      getProduct: jest.fn().mockResolvedValue({ product: stamp }),
     }
     service = new ProductCatalogueService(client)
   })

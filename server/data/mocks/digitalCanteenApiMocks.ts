@@ -3,7 +3,7 @@ import type DigitalCanteenApiClient from '../digitalCanteenApiClient'
 
 import catalogueData from './data/catalogue.json'
 import basketData from './data/basket.json'
-import { PrisonProduct, PrisonProductsResponse, Product, ProductResponse } from '../../model/medusa.product.model'
+import { PrisonProduct, PrisonProductsResponse, ProductResponse } from '../../model/medusa.product.model'
 import { GetBasketResponse } from '../../model/medusa.basket.model'
 import { BalanceResponse } from '../../model/canteen.model'
 
@@ -31,41 +31,29 @@ interface EndpointMock<Method> {
 
 type ApiMocks = { [Name in keyof ApiMethods]: EndpointMock<ApiMethods[Name]> }
 
-// The catalogue as the API returns it, sorted by title: each product as the prison products list returns it, and as
-// getProduct returns it, with the same id, variant and price. Categories are sorted by name
+// The catalogue as the API returns it: products sorted by title, and categories sorted by name
 const catalogue = (() => {
-  const entries = catalogueData.categories
+  const products: PrisonProduct[] = catalogueData.categories
     .flatMap(category =>
-      category.products.map(({ id, variantId, title, description, price, allergens }) => {
-        const listed: PrisonProduct = {
-          id,
-          title,
-          description,
-          thumbnail: '/assets/images/products/placeholder.svg',
-          selectionCategory: category.name,
-          allergens,
-          variantId,
-          price,
-          currencyCode: 'gbp',
-        }
-        const product: Product = {
-          id,
-          title,
-          description,
-          thumbnail: listed.thumbnail,
-          metadata: allergens ? { allergens } : null,
-          variants: [{ id: listed.variantId, calculatedPrice: { calculatedAmount: price, currencyCode: 'gbp' } }],
-        }
-        return { listed, product }
-      }),
+      category.products.map(({ id, variantId, title, description, price, allergens }) => ({
+        id,
+        title,
+        description,
+        thumbnail: '/assets/images/products/placeholder.svg',
+        selectionCategory: category.name,
+        allergens,
+        variantId,
+        price,
+        currencyCode: 'gbp',
+      })),
     )
-    .sort((a, b) => a.listed.title.localeCompare(b.listed.title, 'en'))
+    .sort((a, b) => a.title.localeCompare(b.title, 'en'))
 
   const categories = catalogueData.categories
     .map(category => ({ name: category.name, count: category.products.length }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
 
-  return { products: entries.map(entry => entry.listed), byId: entries.map(entry => entry.product), categories }
+  return { products, categories }
 })()
 
 const basket: GetBasketResponse = basketData
@@ -94,7 +82,7 @@ const digitalCanteenApiMocks: ApiMocks = {
   getProduct: {
     realEndpointReady: false,
     mock: async ({ productId }): Promise<ProductResponse> => {
-      const product = catalogue.byId.find(p => p.id === productId)
+      const product = catalogue.products.find(p => p.id === productId)
       if (!product) {
         // As the real client throws for a 404
         throw Object.assign(new Error('Not Found'), { responseStatus: 404 })
@@ -131,7 +119,6 @@ const digitalCanteenApiMocks: ApiMocks = {
   },
 
   // Prisoner
-
   retrievePrisonerBalances: {
     realEndpointReady: true,
     mock: async (): Promise<BalanceResponse> => ({
