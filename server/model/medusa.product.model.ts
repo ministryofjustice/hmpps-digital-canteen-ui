@@ -32,16 +32,14 @@ export interface PrisonProductsRequest {
 
 export interface PrisonProductsResponse {
   products: PrisonProduct[]
-  // Every category of the prison's products, whatever category was requested, so the category navigation can be shown
+  // Every category of the prison's products
   categories: PrisonProductCategory[]
-  // How many products match the request, across all pages
   count: number
   limit: number
   offset: number
 }
 
-// GET /api/products/{productId}: one product, by the id in its page's URL, as the prison products list returns it. A
-// 404 if the prison doesn't sell it. The proposed contract: the real endpoint doesn't exist yet
+// GET /api/products/{productId}: one product, by the id in its page's URL, as the prison products list returns it
 export interface ProductRequest {
   prisonId: string
   productId: string
