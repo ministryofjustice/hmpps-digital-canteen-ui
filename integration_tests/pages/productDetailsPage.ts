@@ -20,7 +20,11 @@ export default class ProductDetailsPage extends AbstractPage {
 
   readonly productImage: Locator
 
-  readonly quantitySelector: Locator
+  readonly quantity: Locator
+
+  readonly basketLabel: Locator
+
+  readonly basketTotal: Locator
 
   readonly ingredientsSection: Locator
 
@@ -47,15 +51,15 @@ export default class ProductDetailsPage extends AbstractPage {
     this.productName = this.productRow.locator('h2')
     this.productDescription = this.productRow.locator('.govuk-body')
     this.productPrice = this.productRow.locator('.govuk-heading-l').last()
-    this.quantitySelector = this.productRow.locator('.add-to-basket-container')
+    this.quantity = this.productRow.locator('[data-qa="product-quantity"]')
     this.ingredientsSection = page.getByText('Ingredients')
     this.allergensSection = page.getByText('Allergens')
     this.nutritionSection = page.getByText('Quick nutrition guide')
-    this.addToBasketButton = page.getByRole('button', {
-      name: 'Add to basket',
-    })
-    this.decreaseQuantityButton = page.getByRole('button', { name: '-' })
-    this.increaseQuantityButton = page.getByRole('button', { name: '+' })
+    this.addToBasketButton = this.productRow.getByRole('button', { name: /^Add to basket/ })
+    this.decreaseQuantityButton = this.productRow.getByRole('button', { name: /^Remove one/ })
+    this.increaseQuantityButton = this.productRow.getByRole('button', { name: /^Add one more/ })
+    this.basketLabel = page.locator('[data-basket-label]')
+    this.basketTotal = page.locator('[data-basket-total]')
     this.basketImage = this.summaryCard.locator('.icon-basket')
   }
 

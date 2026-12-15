@@ -38,7 +38,7 @@ const nutritionDetails = {
 const mockBasketItems = [
   {
     id: 123,
-    name: 'Eco Orange Squash 1L (V)',
+    title: 'Eco Orange Squash 1L (V)',
     description: 'Concentrate orange squash with 30% fruit from concentrate and puree with sweeteners',
     image: '/assets/images/products/placeholder.svg',
     ingredients:

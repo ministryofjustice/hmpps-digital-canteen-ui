@@ -132,6 +132,35 @@ export default {
       },
     }),
 
+  stubGetBasketItems: () =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPathPattern: '/basket/summary',
+      },
+      response: {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        jsonBody: {
+          lines: [
+            {
+              productName: 'Apple Juice 1L',
+              quantity: 2,
+              price: 1.2,
+            },
+            {
+              productName: 'Orange',
+              quantity: 1,
+              price: 0.7,
+            },
+          ],
+          total: 3.1,
+        },
+      },
+    }),
+
   stubEvaluate: (decision: 'ALLOW' | 'DENY' = 'ALLOW', httpStatus = 200): SuperAgentRequest =>
     stubFor({
       request: {

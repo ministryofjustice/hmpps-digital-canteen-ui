@@ -36,6 +36,10 @@ export default class CanteenHomePage extends AbstractPage {
 
   readonly pagination: Locator
 
+  readonly basketLabel: Locator
+
+  readonly basketTotal: Locator
+
   private constructor(page: Page) {
     super(page)
     this.header = page.locator('h1')
@@ -54,6 +58,8 @@ export default class CanteenHomePage extends AbstractPage {
     this.productsHeading = page.locator('#products-heading')
     this.productCards = page.locator('[data-qa="product-card"]')
     this.pagination = page.getByRole('navigation', { name: 'Product results' })
+    this.basketLabel = page.locator('[data-basket-label]')
+    this.basketTotal = page.locator('[data-basket-total]')
     this.breadcrumbHome = page.locator('.govuk-breadcrumbs__link', { hasText: 'Home' })
   }
 
@@ -61,5 +67,10 @@ export default class CanteenHomePage extends AbstractPage {
     const canteenHomePage = new CanteenHomePage(page)
     await expect(canteenHomePage.header).toContainText('Canteen')
     return canteenHomePage
+  }
+
+  // A product card, by its title
+  productCard(title: string): Locator {
+    return this.productCards.filter({ has: this.page.getByRole('link', { name: title, exact: true }) })
   }
 }

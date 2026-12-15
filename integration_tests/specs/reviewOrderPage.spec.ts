@@ -2,14 +2,13 @@ import { expect, test } from '@playwright/test'
 import { loginWithPrisonerAuth } from '../testUtils'
 import ReviewOrderPage from '../pages/reviewOrderPage'
 import config from '../../server/config'
-import { PATHS } from '../../server/constants/paths'
 import digitalCanteenApi from '../mockApis/digitalCanteenApi'
 
 test.describe('Review Order page', () => {
   test.beforeEach(async ({ page }) => {
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
     await loginWithPrisonerAuth(page)
-    await page.goto(PATHS.REVIEW_ORDER_PAGE)
+    await page.goto('/canteen/review-order')
   })
 
   test('can see page heading with username', async ({ page }) => {

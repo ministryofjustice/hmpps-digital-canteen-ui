@@ -35,7 +35,15 @@
 {% block content %}
   <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
 
- {{ showBasketItems({basketItems: basketItems, userName: userName}) }}
+ {% if basketItems.length %}
+    {{ showBasketItems({basketItems: basketItems, userName: userName, csrfToken: csrfToken}) }}
+ {% else %}
+   <div class="govuk-inset-text">
+     <p class="govuk-body">
+       Your basket is empty.
+     </p>
+   </div>
+ {% endif %}
 
 <h3 class="govuk-heading-m govuk-!-margin-bottom-2">
          Review your order details
