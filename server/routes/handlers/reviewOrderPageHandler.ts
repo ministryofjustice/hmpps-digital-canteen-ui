@@ -5,14 +5,12 @@ import { PageHandler } from '../interfaces/pageHandler'
 import { Page } from '../../services/auditService'
 import CanteenService from '../../services/canteenService'
 import { toPounds } from '../../utils/utils'
-import ProductCatalogueService from '../../services/productCatalogueService'
 import BasketService from '../../services/basketService'
 
 export default class ReviewOrderPageHandler implements PageHandler {
   constructor(
     private readonly telemetryService: TelemetryService,
     private readonly canteenService: CanteenService,
-    private readonly productCatalogueService: ProductCatalogueService,
     private readonly basketService: BasketService,
   ) {}
 
@@ -29,12 +27,12 @@ export default class ReviewOrderPageHandler implements PageHandler {
     const spendsBalanceInPounds = toPounds(prisonerBalances.spendsPence)
 
     const basketItems = await this.basketService.getSummary(req.session)
-    const spendAfterOrder = prisonerBalances.spendsPence - Number(basketItems.total)
+    const spendAfterOrder = Number(spendsBalanceInPounds) - Number(basketItems.total)
 
     const balance = {
       spendBalance: Number(spendsBalanceInPounds).toFixed(2),
       totalBasketAmount: Number(basketItems.total).toFixed(2),
-      spendsAfterOrder: Number(toPounds(spendAfterOrder)).toFixed(2),
+      spendsAfterOrder: Number(spendAfterOrder).toFixed(2),
     }
 
     return res.render('pages/review-order-page', {
