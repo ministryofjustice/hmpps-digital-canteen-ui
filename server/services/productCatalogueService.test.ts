@@ -30,6 +30,7 @@ describe('ProductCatalogueService', () => {
     client = {
       getProductCategories: jest.fn().mockResolvedValue({ productCategories: categories }),
       getProducts: jest.fn().mockResolvedValue({ products: [stamp], count: 11, offset: 0, limit: PRODUCTS_PER_PAGE }),
+      getProduct: jest.fn().mockResolvedValue({ product: stamp }),
     }
     service = new ProductCatalogueService(client)
   })
@@ -71,13 +72,46 @@ describe('ProductCatalogueService', () => {
       expect(catalogue.products).toEqual([
         {
           title: '1st Class Stamp',
-          href: '/canteen/products/1st-class-stamp',
+          handle: '1st-class-stamp',
+          href: '/canteen/product/1st-class-stamp',
           imageUrl: '/assets/images/products/stamp.png',
           allergens: 'No allergens',
           price: '£0.63',
           variantId: 'variant_1',
+          unitPricePence: 63,
         },
       ])
+    })
+  })
+
+  describe('getProduct', () => {
+    it("requests the prison's product by its handle, and maps it to its card and description", async () => {
+      const product = await service.getProduct({ prisonId: 'HEI', handle: '1st-class-stamp' })
+
+      expect(client.getProduct).toHaveBeenCalledWith({ prisonId: 'HEI', handle: '1st-class-stamp' })
+      expect(product).toEqual({
+        title: '1st Class Stamp',
+        handle: '1st-class-stamp',
+        href: '/canteen/product/1st-class-stamp',
+        imageUrl: '/assets/images/products/stamp.png',
+        allergens: 'No allergens',
+        price: '£0.63',
+        variantId: 'variant_1',
+        unitPricePence: 63,
+        description: '1st Class Stamp',
+      })
+    })
+
+    it("is undefined for a product the prison doesn't sell", async () => {
+      client.getProduct.mockRejectedValue(Object.assign(new Error('Not Found'), { responseStatus: 404 }))
+
+      expect(await service.getProduct({ prisonId: 'HEI', handle: 'unknown' })).toBeUndefined()
+    })
+
+    it('passes on any other error', async () => {
+      client.getProduct.mockRejectedValue(Object.assign(new Error('Server Error'), { responseStatus: 500 }))
+
+      await expect(service.getProduct({ prisonId: 'HEI', handle: '1st-class-stamp' })).rejects.toThrow('Server Error')
     })
   })
 
@@ -142,6 +176,7 @@ describe('requests', () => {
     const client: jest.Mocked<ProductCatalogueClient> = {
       getProductCategories: jest.fn().mockReturnValue(categoriesReturned),
       getProducts: jest.fn().mockResolvedValue(productsResponse),
+      getProduct: jest.fn(),
     }
 
     const catalogue = new ProductCatalogueService(client).getProductCatalogue({ prisonId: 'HEI', page: 1 })
@@ -157,6 +192,7 @@ describe('requests', () => {
     const client: jest.Mocked<ProductCatalogueClient> = {
       getProductCategories: jest.fn().mockResolvedValue(categoriesResponse),
       getProducts: jest.fn().mockResolvedValue(productsResponse),
+      getProduct: jest.fn(),
     }
 
     await new ProductCatalogueService(client).getProductCatalogue({ prisonId: 'HEI', category: 'batteries', page: 1 })

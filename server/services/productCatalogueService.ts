@@ -3,7 +3,10 @@ import { PATHS } from '../constants/paths'
 import { Product } from '../model/medusa.product.model'
 
 // The API client calls this service needs
-export type ProductCatalogueClient = Pick<DigitalCanteenApiClient, 'getProductCategories' | 'getProducts'>
+export type ProductCatalogueClient = Pick<
+  DigitalCanteenApiClient,
+  'getProductCategories' | 'getProducts' | 'getProduct'
+>
 
 export const PRODUCTS_PER_PAGE = 12
 
@@ -13,13 +16,22 @@ interface CategoryNavigationItem {
   active: boolean
 }
 
-interface ProductCard {
+export interface ProductCard {
   title: string
+  // In the product page's URL, e.g. 1st-class-stamp. The basket controls send it, so the server can look up the price
+  handle: string
   href: string
   imageUrl: string | null
   allergens: string
   price: string
   variantId: string | null
+  // For the basket's totals, which are added up in pence so there are no rounding errors
+  unitPricePence: number | null
+}
+
+// A product's page: its card, with its description
+export interface ProductDetails extends ProductCard {
+  description: string
 }
 
 export interface ProductCatalogue {
@@ -57,20 +69,40 @@ export const formatPrice = (amount: number | undefined): string => (amount === u
 export const formatAllergens = (allergens: string[] | undefined): string =>
   allergens?.length ? `Contains: ${allergens.join(', ')}` : 'No allergens'
 
+export const productHref = (handle: string): string =>
+  PATHS.PRODUCT_DETAILS_PAGE.replace(':id', encodeURIComponent(handle))
+
 const toProductCard = (product: Product): ProductCard => {
   const variant = product.variants[0]
   return {
     title: product.title,
-    href: `${PATHS.LANDING_PAGE}/products/${product.handle}`,
+    handle: product.handle,
+    href: productHref(product.handle),
     imageUrl: product.thumbnail,
     allergens: formatAllergens(product.metadata?.allergens),
     price: formatPrice(variant?.calculatedPrice.calculatedAmount),
     variantId: variant?.id ?? null,
+    unitPricePence: variant ? Math.round(variant.calculatedPrice.calculatedAmount * 100) : null,
   }
 }
 
 export default class ProductCatalogueService {
   constructor(private readonly productCatalogueClient: ProductCatalogueClient) {}
+
+  /**
+   * A product, by the handle in its page's URL, e.g. 1st-class-stamp. Undefined if the prison doesn't sell it, e.g. from
+   * an old or mistyped link. The basket uses it too, so a product's title and price come from the catalogue, never the
+   * browser
+   */
+  async getProduct({ prisonId, handle }: { prisonId: string; handle: string }): Promise<ProductDetails | undefined> {
+    try {
+      const { product } = await this.productCatalogueClient.getProduct({ prisonId, handle })
+      return { ...toProductCard(product), description: product.description ?? '' }
+    } catch (error) {
+      if (error.responseStatus === 404) return undefined
+      throw error
+    }
+  }
 
   async getProductCatalogue({ prisonId, category, page }: ProductCatalogueRequest): Promise<ProductCatalogue> {
     const requestedPage = Number.isInteger(page) && page > 0 ? page : 1

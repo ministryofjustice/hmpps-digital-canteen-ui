@@ -12,12 +12,14 @@ import logger from '../../../logger'
 import { PageHandler } from '../interfaces/pageHandler'
 import { toPounds } from '../../utils/utils'
 import CanteenService from '../../services/canteenService'
+import BasketService from '../../services/basketService'
 
 export default class CanteenHomePageHandler implements PageHandler {
   constructor(
     private readonly telemetryService: TelemetryService,
     private readonly productCatalogueService: ProductCatalogueService,
     private readonly canteenService: CanteenService,
+    private readonly basketService: BasketService,
   ) {}
 
   public PAGE_NAME = Page.CANTEEN_HOME_PAGE
@@ -30,11 +32,6 @@ export default class CanteenHomePageHandler implements PageHandler {
 
     const prisonerBalances = await this.canteenService.retrievePrisonerBalance(user.userId)
     const spendsBalanceInPounds = toPounds(prisonerBalances.spendsPence)
-
-    const basket = {
-      total: '10.00',
-      itemCount: 10,
-    }
 
     const catalogue = await loadProductCatalogue(this.productCatalogueService, {
       prisonId: user.establishment.agency_id,
@@ -50,10 +47,17 @@ export default class CanteenHomePageHandler implements PageHandler {
 
     return res.render('pages/canteen-home-page', {
       userName: res.locals.user.displayName,
-      basket,
+      basket: await this.basketService.getSummary(req.session),
       hoursRemaining: 24,
       spendBalance: spendsBalanceInPounds,
       ...catalogue,
+      // Each product's quantity in the basket, for its basket control
+      productCatalogue: productCatalogue && {
+        ...productCatalogue,
+        products: await this.basketService.withQuantities(req.session, productCatalogue.products),
+      },
+      // Where the basket controls return to after a change: this page, with its category and page
+      returnTo: req.originalUrl,
     })
   }
 }

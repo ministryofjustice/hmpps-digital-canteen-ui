@@ -5,6 +5,7 @@
 {%- from "moj/components/side-navigation/macro.njk" import mojSideNavigation -%}
 {% from "govuk/components/pagination/macro.njk" import govukPagination %}
 {% from "../components/product-card.njk" import productCard %}
+{% from "../components/basket-summary-card.njk" import basketSummaryCard %}
 
 {% set homeLinkHref = launchpadHome %}
 {% set pageTitle = userName + "'s Canteen" %}
@@ -39,25 +40,7 @@
     <span class="summary-value">£{{ spendBalance | default('0.00') }}</span>
   </div>
 
-  <div class="summary-card summary-card--primary">
-    <div class="summary-icon">
-      <svg class="icon-basket" fill="none" width="800px" height="800px" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="straight" stroke-linejoin="round">
-        <path d="M3 9h24l-3 18H6L3 9z"/>
-        <path d="M2 9h26"/>
-        <path d="M10 14v9m5-9v9m5-9v9"/>
-        <path d="M8 9l7-8 7 8"/></g>
-      </svg>
-    </div>
-    <div>
-      <span class="summary-label">
-        Basket total ({{ basket.itemCount }} items)
-      </span>
-      <span class="summary-value">
-        £ {{ basket.total | default('0.00') }}
-      </span>
-    </div>
-  </div>
+  {{ basketSummaryCard(basket) }}
 
   <div class="summary-card">
     <span class="summary-label">Canteen closes on</span>
@@ -73,6 +56,8 @@
     </span>
   </div>
 </div>
+{# Read out by screen readers when the basket changes: set by assets/js/basketControls.ts #}
+<p class="govuk-visually-hidden" aria-live="polite" data-basket-status></p>
 <div class="govuk-grid-row">
 <div class="govuk-grid-column-one-half">
   {{ mojSearch({
@@ -127,7 +112,7 @@
       {% if productCatalogue.products | length %}
         <ul class="app-product-grid">
           {% for product in productCatalogue.products %}
-            {{ productCard(product) }}
+            {{ productCard(product, csrfToken, returnTo) }}
           {% endfor %}
         </ul>
       {% else %}

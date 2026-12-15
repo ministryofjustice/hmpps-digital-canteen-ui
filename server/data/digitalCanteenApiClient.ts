@@ -14,7 +14,13 @@ import {
   RemoveLineItemsResponse,
   StatusResponse,
 } from '../model/medusa.basket.model'
-import { ProductCategoriesResponse, ProductsRequest, ProductsResponse } from '../model/medusa.product.model'
+import {
+  ProductCategoriesResponse,
+  ProductRequest,
+  ProductResponse,
+  ProductsRequest,
+  ProductsResponse,
+} from '../model/medusa.product.model'
 
 export default class DigitalCanteenApiClient extends RestClient {
   constructor(authenticationClient: AuthenticationClient) {
@@ -95,6 +101,16 @@ export default class DigitalCanteenApiClient extends RestClient {
       {
         path: PATHS.PRODUCTS,
         query: { prisonId, limit, offset, ...(categoryId && { categoryId }) },
+      },
+      asSystem(),
+    )
+  }
+
+  async getProduct({ prisonId, handle }: ProductRequest): Promise<ProductResponse> {
+    return this.get(
+      {
+        path: PATHS.PRODUCT.replace(':handle', encodeURIComponent(handle)),
+        query: { prisonId },
       },
       asSystem(),
     )

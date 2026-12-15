@@ -49,3 +49,13 @@ export interface ProductsResponse {
   offset: number
   limit: number
 }
+
+// GET /api/products/{handle}: one product, by the handle in its page's URL. A 404 if the prison doesn't sell it
+export interface ProductRequest {
+  prisonId: string
+  handle: string
+}
+
+export interface ProductResponse {
+  product: Product
+}

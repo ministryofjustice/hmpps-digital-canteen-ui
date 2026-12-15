@@ -1,0 +1,42 @@
+{% from "./basket-control.njk" import basketControl %}
+
+{#
+  The basket's products, for reviewing it, e.g. at checkout: each with its price, a basket control in review mode
+  (− + and Remove), and its total. See docs/BASKET_CONTROLS.md.
+
+  rows: from BasketService.getRows
+  returnTo: the page to return to after a change, usually the page's own URL
+
+  With JavaScript, assets/js/basketControls.ts updates a row's total when its quantity changes, using
+  data-basket-line-total, and removes the row (data-basket-row) when its product is removed. When the last row is
+  removed, it reloads the page, so the page can show its empty basket
+#}
+{% macro basketRows(rows, csrfToken, returnTo) %}
+  {% if rows | length %}
+    <table class="govuk-table app-basket-rows" data-basket-rows>
+      <caption class="govuk-table__caption govuk-visually-hidden">Your basket</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Product</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric">Price</th>
+          <th scope="col" class="govuk-table__header">Quantity</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric">Total</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for row in rows %}
+          <tr class="govuk-table__row" data-basket-row data-qa="basket-row">
+            <td class="govuk-table__cell">
+              <a class="govuk-link" href="{{ row.href }}">{{ row.title }}</a>
+            </td>
+            <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.unitPrice }}</td>
+            <td class="govuk-table__cell">{{ basketControl(row, csrfToken, returnTo, { review: true }) }}</td>
+            <td class="govuk-table__cell govuk-table__cell--numeric" data-basket-line-total>{{ row.lineTotal }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="govuk-body" data-qa="basket-empty">Your basket is empty.</p>
+  {% endif %}
+{% endmacro %}

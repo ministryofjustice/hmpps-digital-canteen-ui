@@ -83,6 +83,15 @@ describe('digitalCanteenApiMocks', () => {
       expect(counts).toEqual(productCategories.map(category => [category.name, category.productCount]))
     })
 
+    it('returns a product by its handle, and a 404 for an unknown handle', async () => {
+      const { product } = await mocks.getProduct.mock({ prisonId: 'HEI', handle: '1st-class-stamp' })
+
+      expect(product).toEqual(expect.objectContaining({ id: 'prod_1st-class-stamp', title: '1st Class Stamp' }))
+      await expect(mocks.getProduct.mock({ prisonId: 'HEI', handle: 'not-a-product' })).rejects.toEqual(
+        expect.objectContaining({ responseStatus: 404 }),
+      )
+    })
+
     it('has unique product titles, as handles and ids are made from them', () => {
       const titles = catalogueData.categories.flatMap(category => category.products.map(product => product.title))
       expect(titles.filter((title, index) => titles.indexOf(title) !== index)).toEqual([])
