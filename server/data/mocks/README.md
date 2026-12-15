@@ -30,7 +30,7 @@ used, and the app won't start if `MOCK_API=true` (see `mockSettings` in [`server
 feature whose real endpoint isn't ready doesn't work there: e.g. the canteen page shows "Products can't be shown at the
 moment".
 
-When mocks are used, the app logs which, e.g. `Using mock API responses for: getProductCategories, getProducts`.
+When mocks are used, the app logs which, e.g. `Using mock API responses for: getPrisonProducts`.
 
 ## Files
 

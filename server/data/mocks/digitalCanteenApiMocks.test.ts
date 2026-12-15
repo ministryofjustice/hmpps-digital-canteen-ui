@@ -12,34 +12,32 @@ describe('digitalCanteenApiMocks', () => {
   })
 
   describe('product catalogue', () => {
-    it('has the categories and product counts in the UCD designs', async () => {
-      const { productCategories } = await mocks.getProductCategories.mock('HEI')
+    it('has the categories and product counts in the UCD designs, sorted by name', async () => {
+      const { categories } = await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 12, offset: 0 })
 
-      expect(productCategories.map(category => [category.name, category.productCount])).toEqual([
-        ['Batteries', 2],
-        ['Biscuits and bakery', 15],
-        ['Chilled and dairy', 23],
-        ['Cleaning and laundry', 4],
-        ['Soft drinks', 10],
-        ['Fruit and vegetables', 12],
-        ['Groceries', 21],
-        ['Hot drinks', 10],
-        ['Religious items', 10],
-        ['Stamps, stationery and cards', 9],
-        ['Sweets and snacks', 16],
-        ['Tobacco and vaping', 15],
-        ['Toiletries and health', 12],
+      expect(categories).toEqual([
+        { name: 'BATTERIES', count: 2 },
+        { name: 'BISCUITS_AND_BAKERY', count: 15 },
+        { name: 'CHILLED_AND_DAIRY', count: 23 },
+        { name: 'CLEANING_AND_LAUNDRY', count: 4 },
+        { name: 'FRUIT_AND_VEGETABLES', count: 12 },
+        { name: 'GROCERIES', count: 21 },
+        { name: 'HOT_DRINKS', count: 10 },
+        { name: 'RELIGIOUS_ITEMS', count: 10 },
+        { name: 'SOFT_DRINKS', count: 10 },
+        { name: 'STAMPS_STATIONERY_AND_CARDS', count: 9 },
+        { name: 'SWEETS_AND_SNACKS', count: 16 },
+        { name: 'TOBACCO_AND_VAPING', count: 15 },
+        { name: 'TOILETRIES_AND_HEALTH', count: 12 },
       ])
-      expect(productCategories[0]).toEqual({
-        id: 'pcat_batteries',
-        name: 'Batteries',
-        handle: 'batteries',
-        productCount: 2,
-      })
     })
 
     it('returns a page of all products, sorted by title, with the total count', async () => {
-      const { products, count, offset, limit } = await mocks.getProducts.mock({ prisonId: 'HEI', limit: 12, offset: 0 })
+      const { products, count, offset, limit } = await mocks.getPrisonProducts.mock({
+        prisonId: 'HEI',
+        limit: 12,
+        offset: 0,
+      })
 
       expect({ count, offset, limit }).toEqual({ count: 159, offset: 0, limit: 12 })
       expect(products.map(product => product.title).slice(0, 4)).toEqual([
@@ -51,48 +49,63 @@ describe('digitalCanteenApiMocks', () => {
       expect(products[0]).toEqual({
         id: 'prod_10p-postage-stamp',
         title: '10p Postage Stamp',
-        handle: '10p-postage-stamp',
         description: '10p Postage Stamp',
         thumbnail: '/assets/images/products/placeholder.svg',
-        metadata: { allergens: [] },
-        variants: [
-          { id: 'variant_10p-postage-stamp', calculatedPrice: { calculatedAmount: 0.1, currencyCode: 'gbp' } },
-        ],
+        selectionCategory: 'STAMPS_STATIONERY_AND_CARDS',
+        allergens: [],
+        variantId: 'variant_10p-postage-stamp',
+        price: 0.1,
+        currencyCode: 'gbp',
       })
     })
 
     it('returns the remaining products on the last page, and none after it', async () => {
-      expect((await mocks.getProducts.mock({ prisonId: 'HEI', limit: 12, offset: 156 })).products).toHaveLength(3)
-      expect((await mocks.getProducts.mock({ prisonId: 'HEI', limit: 12, offset: 168 })).products).toEqual([])
+      expect((await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 12, offset: 156 })).products).toHaveLength(3)
+      expect((await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 12, offset: 168 })).products).toEqual([])
     })
 
     it("returns a category's products, with counts matching the category list", async () => {
-      const { productCategories } = await mocks.getProductCategories.mock('HEI')
+      const { categories } = await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 12, offset: 0 })
 
       const counts = await Promise.all(
-        productCategories.map(async category => {
-          const { count } = await mocks.getProducts.mock({
+        categories.map(async category => {
+          const { products, count } = await mocks.getPrisonProducts.mock({
             prisonId: 'HEI',
-            categoryId: category.id,
-            limit: 1,
+            category: category.name,
+            limit: 200,
             offset: 0,
           })
-          return [category.name, count]
+          expect(products.every(product => product.selectionCategory === category.name)).toBe(true)
+          return count
         }),
       )
-      expect(counts).toEqual(productCategories.map(category => [category.name, category.productCount]))
+      expect(counts).toEqual(categories.map(category => category.count))
     })
 
-    it('returns a product by its handle, and a 404 for an unknown handle', async () => {
-      const { product } = await mocks.getProduct.mock({ prisonId: 'HEI', handle: '1st-class-stamp' })
+    it('has each listed product by its id, with the same variant and price, for the basket', async () => {
+      const { products } = await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 200, offset: 0 })
+
+      await Promise.all(
+        products.map(async listed => {
+          const { product } = await mocks.getProduct.mock({ prisonId: 'HEI', productId: listed.id })
+          expect(product.id).toEqual(listed.id)
+          expect(product.variants[0].id).toEqual(listed.variantId)
+          expect(product.variants[0].calculatedPrice.calculatedAmount).toEqual(listed.price)
+          expect(product.metadata.allergens).toEqual(listed.allergens)
+        }),
+      )
+    })
+
+    it('returns a product by its id, and a 404 for an unknown id', async () => {
+      const { product } = await mocks.getProduct.mock({ prisonId: 'HEI', productId: 'prod_1st-class-stamp' })
 
       expect(product).toEqual(expect.objectContaining({ id: 'prod_1st-class-stamp', title: '1st Class Stamp' }))
-      await expect(mocks.getProduct.mock({ prisonId: 'HEI', handle: 'not-a-product' })).rejects.toEqual(
+      await expect(mocks.getProduct.mock({ prisonId: 'HEI', productId: 'prod_not-a-product' })).rejects.toEqual(
         expect.objectContaining({ responseStatus: 404 }),
       )
     })
 
-    it('has unique product titles, as handles and ids are made from them', () => {
+    it('has unique product titles, as ids are made from them', () => {
       const titles = catalogueData.categories.flatMap(category => category.products.map(product => product.title))
       expect(titles.filter((title, index) => titles.indexOf(title) !== index)).toEqual([])
     })
@@ -122,11 +135,11 @@ describe('digitalCanteenApiMocks', () => {
   describe('basket', () => {
     it('has products from the catalogue, at their prices, with consistent totals', async () => {
       const basket = await mocks.retrieveCurrentBasket.mock({ metadata: { offenderNo: 'A1234BC', cartId: null } })
-      const { products } = await mocks.getProducts.mock({ prisonId: 'HEI', limit: 200, offset: 0 })
+      const { products } = await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 200, offset: 0 })
 
       basket.items.forEach(item => {
-        const variant = products.flatMap(product => product.variants).find(v => v.id === item.variantId)
-        expect(variant?.calculatedPrice.calculatedAmount).toEqual(item.unitPrice)
+        const product = products.find(p => p.variantId === item.variantId)
+        expect(product?.price).toEqual(item.unitPrice)
         expect(item.lineTotal).toBeCloseTo(item.unitPrice * item.quantity, 2)
       })
       expect(basket.itemCount).toEqual(basket.items.reduce((total, item) => total + item.quantity, 0))
@@ -138,17 +151,15 @@ describe('digitalCanteenApiMocks', () => {
   })
 
   it('returns new data on every call, so changing a response does not change later ones', async () => {
-    const categories = await mocks.getProductCategories.mock('HEI')
-    categories.productCategories.reverse()
-    const page = await mocks.getProducts.mock({ prisonId: 'HEI', limit: 12, offset: 0 })
+    const page = await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 12, offset: 0 })
+    page.categories.reverse()
     page.products[0].title = 'Changed'
     const basket = await mocks.retrieveCurrentBasket.mock({ metadata: { offenderNo: 'A1234BC', cartId: null } })
     basket.items.pop()
 
-    expect((await mocks.getProductCategories.mock('HEI')).productCategories[0].name).toEqual('Batteries')
-    expect((await mocks.getProducts.mock({ prisonId: 'HEI', limit: 12, offset: 0 })).products[0].title).toEqual(
-      '10p Postage Stamp',
-    )
+    const nextPage = await mocks.getPrisonProducts.mock({ prisonId: 'HEI', limit: 12, offset: 0 })
+    expect(nextPage.categories[0].name).toEqual('BATTERIES')
+    expect(nextPage.products[0].title).toEqual('10p Postage Stamp')
     expect(
       (await mocks.retrieveCurrentBasket.mock({ metadata: { offenderNo: 'A1234BC', cartId: null } })).items,
     ).toHaveLength(3)

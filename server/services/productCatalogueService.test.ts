@@ -1,26 +1,48 @@
 import ProductCatalogueService, {
   canteenHref,
   formatAllergens,
+  formatCategoryName,
   formatPrice,
   ProductCatalogueClient,
   PRODUCTS_PER_PAGE,
 } from './productCatalogueService'
-import { Product, ProductCategory } from '../model/medusa.product.model'
+import { PrisonProduct, PrisonProductCategory, PrisonProductsResponse, Product } from '../model/medusa.product.model'
 
-const categories: ProductCategory[] = [
-  { id: 'pcat_batteries', name: 'Batteries', handle: 'batteries', productCount: 2 },
-  { id: 'pcat_stamps', name: 'Stamps, stationery and cards', handle: 'stamps', productCount: 9 },
+const categories: PrisonProductCategory[] = [
+  { name: 'BATTERIES', count: 2 },
+  { name: 'STAMPS_STATIONERY_AND_CARDS', count: 9 },
 ]
 
-const stamp: Product = {
+const stamp: PrisonProduct = {
   id: 'prod_1',
   title: '1st Class Stamp',
-  handle: '1st-class-stamp',
+  description: '1st Class Stamp',
+  thumbnail: '/assets/images/products/stamp.png',
+  selectionCategory: 'STAMPS_STATIONERY_AND_CARDS',
+  allergens: [],
+  variantId: 'variant_1',
+  price: 0.63,
+  currencyCode: 'gbp',
+}
+
+// The same product, as getProduct returns it
+const stampProduct: Product = {
+  id: 'prod_1',
+  title: '1st Class Stamp',
   description: '1st Class Stamp',
   thumbnail: '/assets/images/products/stamp.png',
   metadata: { allergens: [] },
   variants: [{ id: 'variant_1', calculatedPrice: { calculatedAmount: 0.63, currencyCode: 'gbp' } }],
 }
+
+const responseWith = (response: Partial<PrisonProductsResponse> = {}): PrisonProductsResponse => ({
+  products: [stamp],
+  categories,
+  count: 11,
+  offset: 0,
+  limit: PRODUCTS_PER_PAGE,
+  ...response,
+})
 
 describe('ProductCatalogueService', () => {
   let client: jest.Mocked<ProductCatalogueClient>
@@ -28,21 +50,20 @@ describe('ProductCatalogueService', () => {
 
   beforeEach(() => {
     client = {
-      getProductCategories: jest.fn().mockResolvedValue({ productCategories: categories }),
-      getProducts: jest.fn().mockResolvedValue({ products: [stamp], count: 11, offset: 0, limit: PRODUCTS_PER_PAGE }),
-      getProduct: jest.fn().mockResolvedValue({ product: stamp }),
+      getPrisonProducts: jest.fn().mockResolvedValue(responseWith()),
+      getProduct: jest.fn().mockResolvedValue({ product: stampProduct }),
     }
     service = new ProductCatalogueService(client)
   })
 
   describe('with no category selected', () => {
-    it('requests the first page of all products for the prison', async () => {
+    it("requests the first page of all the prison's products, once", async () => {
       await service.getProductCatalogue({ prisonId: 'HEI', page: 1 })
 
-      expect(client.getProductCategories).toHaveBeenCalledWith('HEI')
-      expect(client.getProducts).toHaveBeenCalledWith({
+      expect(client.getPrisonProducts).toHaveBeenCalledTimes(1)
+      expect(client.getPrisonProducts).toHaveBeenCalledWith({
         prisonId: 'HEI',
-        categoryId: undefined,
+        category: undefined,
         limit: PRODUCTS_PER_PAGE,
         offset: 0,
       })
@@ -61,8 +82,12 @@ describe('ProductCatalogueService', () => {
 
       expect(catalogue.categoryNavigation).toEqual([
         { text: 'All products (11)', href: '/canteen', active: true },
-        { text: 'Batteries (2)', href: '/canteen?category=batteries', active: false },
-        { text: 'Stamps, stationery and cards (9)', href: '/canteen?category=stamps', active: false },
+        { text: 'Batteries (2)', href: '/canteen?category=BATTERIES', active: false },
+        {
+          text: 'Stamps stationery and cards (9)',
+          href: '/canteen?category=STAMPS_STATIONERY_AND_CARDS',
+          active: false,
+        },
       ])
     })
 
@@ -72,8 +97,8 @@ describe('ProductCatalogueService', () => {
       expect(catalogue.products).toEqual([
         {
           title: '1st Class Stamp',
-          handle: '1st-class-stamp',
-          href: '/canteen/product/1st-class-stamp',
+          productId: 'prod_1',
+          href: '/canteen/product/prod_1',
           imageUrl: '/assets/images/products/stamp.png',
           allergens: 'No allergens',
           price: '£0.63',
@@ -82,17 +107,33 @@ describe('ProductCatalogueService', () => {
         },
       ])
     })
+
+    it('shows no price for a product without one', async () => {
+      client.getPrisonProducts.mockResolvedValue(responseWith({ products: [{ ...stamp, price: null }] }))
+
+      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', page: 1 })
+
+      expect(catalogue.products[0]).toMatchObject({ price: '', unitPricePence: null })
+    })
+
+    it("shows no allergens line for a product whose allergens aren't known yet", async () => {
+      client.getPrisonProducts.mockResolvedValue(responseWith({ products: [{ ...stamp, allergens: null }] }))
+
+      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', page: 1 })
+
+      expect(catalogue.products[0].allergens).toEqual('')
+    })
   })
 
   describe('getProduct', () => {
-    it("requests the prison's product by its handle, and maps it to its card and description", async () => {
-      const product = await service.getProduct({ prisonId: 'HEI', handle: '1st-class-stamp' })
+    it("requests the prison's product by its productId, and maps it to its card and description", async () => {
+      const product = await service.getProduct({ prisonId: 'HEI', productId: 'prod_1' })
 
-      expect(client.getProduct).toHaveBeenCalledWith({ prisonId: 'HEI', handle: '1st-class-stamp' })
+      expect(client.getProduct).toHaveBeenCalledWith({ prisonId: 'HEI', productId: 'prod_1' })
       expect(product).toEqual({
         title: '1st Class Stamp',
-        handle: '1st-class-stamp',
-        href: '/canteen/product/1st-class-stamp',
+        productId: 'prod_1',
+        href: '/canteen/product/prod_1',
         imageUrl: '/assets/images/products/stamp.png',
         allergens: 'No allergens',
         price: '£0.63',
@@ -105,31 +146,56 @@ describe('ProductCatalogueService', () => {
     it("is undefined for a product the prison doesn't sell", async () => {
       client.getProduct.mockRejectedValue(Object.assign(new Error('Not Found'), { responseStatus: 404 }))
 
-      expect(await service.getProduct({ prisonId: 'HEI', handle: 'unknown' })).toBeUndefined()
+      expect(await service.getProduct({ prisonId: 'HEI', productId: 'unknown' })).toBeUndefined()
     })
 
     it('passes on any other error', async () => {
       client.getProduct.mockRejectedValue(Object.assign(new Error('Server Error'), { responseStatus: 500 }))
 
-      await expect(service.getProduct({ prisonId: 'HEI', handle: '1st-class-stamp' })).rejects.toThrow('Server Error')
+      await expect(service.getProduct({ prisonId: 'HEI', productId: 'prod_1' })).rejects.toThrow('Server Error')
     })
   })
 
   describe('with a category selected', () => {
-    it('requests the products in that category, and makes it active', async () => {
-      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', category: 'batteries', page: 1 })
+    beforeEach(() => {
+      client.getPrisonProducts.mockResolvedValue(responseWith({ count: 2 }))
+    })
 
-      expect(client.getProducts).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'pcat_batteries' }))
+    it('requests the products in that category, once, and makes it active', async () => {
+      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', category: 'BATTERIES', page: 1 })
+
+      expect(client.getPrisonProducts).toHaveBeenCalledTimes(1)
+      expect(client.getPrisonProducts).toHaveBeenCalledWith(expect.objectContaining({ category: 'BATTERIES' }))
       expect(catalogue.heading).toEqual('Batteries')
-      expect(catalogue.category).toEqual('batteries')
+      expect(catalogue.totalCount).toEqual(2)
+      expect(catalogue.category).toEqual('BATTERIES')
       expect(catalogue.categoryNavigation.filter(item => item.active).map(item => item.text)).toEqual(['Batteries (2)'])
     })
 
-    it('shows all products for an unknown category', async () => {
-      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', category: 'unknown', page: 1 })
+    it('still counts all products in All products', async () => {
+      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', category: 'BATTERIES', page: 1 })
 
-      expect(client.getProducts).toHaveBeenCalledWith(expect.objectContaining({ categoryId: undefined }))
+      expect(catalogue.categoryNavigation[0]).toEqual({ text: 'All products (11)', href: '/canteen', active: false })
+    })
+
+    it('accepts the category in any case', async () => {
+      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', category: ' batteries ', page: 1 })
+
+      expect(client.getPrisonProducts).toHaveBeenCalledWith(expect.objectContaining({ category: 'BATTERIES' }))
+      expect(catalogue.category).toEqual('BATTERIES')
+    })
+
+    it('shows all products for an unknown category', async () => {
+      client.getPrisonProducts
+        .mockResolvedValueOnce(responseWith({ products: [], count: 0 }))
+        .mockResolvedValueOnce(responseWith())
+
+      const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', category: 'UNKNOWN', page: 1 })
+
+      expect(client.getPrisonProducts).toHaveBeenNthCalledWith(1, expect.objectContaining({ category: 'UNKNOWN' }))
+      expect(client.getPrisonProducts).toHaveBeenNthCalledWith(2, expect.objectContaining({ category: undefined }))
       expect(catalogue.heading).toEqual('All products')
+      expect(catalogue.totalCount).toEqual(11)
       expect(catalogue.category).toBeUndefined()
     })
   })
@@ -138,14 +204,14 @@ describe('ProductCatalogueService', () => {
     it('requests the products for the page', async () => {
       const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', page: 3 })
 
-      expect(client.getProducts).toHaveBeenCalledWith(expect.objectContaining({ offset: 2 * PRODUCTS_PER_PAGE }))
+      expect(client.getPrisonProducts).toHaveBeenCalledWith(expect.objectContaining({ offset: 2 * PRODUCTS_PER_PAGE }))
       expect(catalogue.page).toEqual(3)
     })
 
     it.each([0, -1, Number.NaN])('requests the first page for page %s', async page => {
       const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', page })
 
-      expect(client.getProducts).toHaveBeenCalledWith(expect.objectContaining({ offset: 0 }))
+      expect(client.getPrisonProducts).toHaveBeenCalledWith(expect.objectContaining({ offset: 0 }))
       expect(catalogue.page).toEqual(1)
     })
 
@@ -155,7 +221,7 @@ describe('ProductCatalogueService', () => {
       [13, 2],
       [159, 14],
     ])('has %s products on %s pages', async (count, totalPages) => {
-      client.getProducts.mockResolvedValue({ products: [], count, offset: 0, limit: PRODUCTS_PER_PAGE })
+      client.getPrisonProducts.mockResolvedValue(responseWith({ products: [], count }))
 
       const catalogue = await service.getProductCatalogue({ prisonId: 'HEI', page: 1 })
 
@@ -164,51 +230,13 @@ describe('ProductCatalogueService', () => {
   })
 })
 
-describe('requests', () => {
-  const categoriesResponse = { productCategories: [categories[0]] }
-  const productsResponse = { products: [] as Product[], count: 0, offset: 0, limit: PRODUCTS_PER_PAGE }
-
-  it('without a category, requests the categories and products at the same time', async () => {
-    let returnCategories: (value: typeof categoriesResponse) => void
-    const categoriesReturned = new Promise<typeof categoriesResponse>(resolve => {
-      returnCategories = resolve
-    })
-    const client: jest.Mocked<ProductCatalogueClient> = {
-      getProductCategories: jest.fn().mockReturnValue(categoriesReturned),
-      getProducts: jest.fn().mockResolvedValue(productsResponse),
-      getProduct: jest.fn(),
-    }
-
-    const catalogue = new ProductCatalogueService(client).getProductCatalogue({ prisonId: 'HEI', page: 1 })
-
-    // Products are requested before the categories have returned
-    expect(client.getProducts).toHaveBeenCalledWith(expect.objectContaining({ categoryId: undefined }))
-    returnCategories(categoriesResponse)
-    await catalogue
-    expect(client.getProducts).toHaveBeenCalledTimes(1)
-  })
-
-  it("with a category, requests the products with the category's id from the categories", async () => {
-    const client: jest.Mocked<ProductCatalogueClient> = {
-      getProductCategories: jest.fn().mockResolvedValue(categoriesResponse),
-      getProducts: jest.fn().mockResolvedValue(productsResponse),
-      getProduct: jest.fn(),
-    }
-
-    await new ProductCatalogueService(client).getProductCatalogue({ prisonId: 'HEI', category: 'batteries', page: 1 })
-
-    expect(client.getProducts).toHaveBeenCalledTimes(1)
-    expect(client.getProducts).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'pcat_batteries' }))
-  })
-})
-
 describe('canteenHref', () => {
   it.each([
     [{}, '/canteen'],
-    [{ category: 'batteries' }, '/canteen?category=batteries'],
+    [{ category: 'BATTERIES' }, '/canteen?category=BATTERIES'],
     [{ page: 2 }, '/canteen?page=2'],
-    [{ category: 'batteries', page: 2 }, '/canteen?category=batteries&page=2'],
-    [{ category: 'tea & coffee' }, '/canteen?category=tea+%26+coffee'],
+    [{ category: 'BATTERIES', page: 2 }, '/canteen?category=BATTERIES&page=2'],
+    [{ category: 'TEA & COFFEE' }, '/canteen?category=TEA+%26+COFFEE'],
   ])('builds the URL for %j', (params, expected) => {
     expect(canteenHref(params)).toEqual(expected)
   })
@@ -220,6 +248,7 @@ describe('formatPrice', () => {
     [0.01, '£0.01'],
     [3.5, '£3.50'],
     [12, '£12.00'],
+    [null, ''],
     [undefined, ''],
   ])('formats %s as %s', (amount, expected) => {
     expect(formatPrice(amount)).toEqual(expected)
@@ -228,11 +257,22 @@ describe('formatPrice', () => {
 
 describe('formatAllergens', () => {
   it.each([
-    [undefined, 'No allergens'],
+    [['Milk', 'Soya'], 'Contains: Milk, Soya'],
     [[], 'No allergens'],
-    [['milk'], 'Contains: milk'],
-    [['milk', 'nuts'], 'Contains: milk, nuts'],
-  ])('formats %j as %s', (allergens, expected) => {
+    [null, ''],
+    [undefined, ''],
+  ])('formats %j as %j', (allergens, expected) => {
     expect(formatAllergens(allergens)).toEqual(expected)
+  })
+})
+
+describe('formatCategoryName', () => {
+  it.each([
+    ['BATTERIES', 'Batteries'],
+    ['HOT_DRINKS', 'Hot drinks'],
+    ['UNCATEGORISED', 'Uncategorised'],
+    ['SUPPLEMENTS', 'Supplements'],
+  ])('formats %s as %s', (category, expected) => {
+    expect(formatCategoryName(category)).toEqual(expected)
   })
 })

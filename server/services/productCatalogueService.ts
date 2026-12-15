@@ -1,12 +1,9 @@
 import type DigitalCanteenApiClient from '../data/digitalCanteenApiClient'
 import { PATHS } from '../constants/paths'
-import { Product } from '../model/medusa.product.model'
+import { PrisonProduct, PrisonProductCategory, Product } from '../model/medusa.product.model'
 
 // The API client calls this service needs
-export type ProductCatalogueClient = Pick<
-  DigitalCanteenApiClient,
-  'getProductCategories' | 'getProducts' | 'getProduct'
->
+export type ProductCatalogueClient = Pick<DigitalCanteenApiClient, 'getPrisonProducts' | 'getProduct'>
 
 export const PRODUCTS_PER_PAGE = 12
 
@@ -18,10 +15,11 @@ interface CategoryNavigationItem {
 
 export interface ProductCard {
   title: string
-  // In the product page's URL, e.g. 1st-class-stamp. The basket controls send it, so the server can look up the price
-  handle: string
+  // The product's id, e.g. prod_01M9G6KTGC36AZZ5XC3KKH06F5, in its page's URL. The basket controls send it, so the server can look up the price
+  productId: string
   href: string
   imageUrl: string | null
+  // Empty if not known yet
   allergens: string
   price: string
   variantId: string | null
@@ -41,13 +39,13 @@ export interface ProductCatalogue {
   products: ProductCard[]
   page: number
   totalPages: number
-  // The selected category's handle, if a known category is selected
+  // The selected category, e.g. 'BATTERIES', if a known category is selected
   category?: string
 }
 
 export interface ProductCatalogueRequest {
   prisonId: string
-  // Category handle from the URL, e.g. 'batteries'
+  // Selection category from the URL, e.g. 'BATTERIES'
   category?: string
   // 1-based page number from the URL
   page: number
@@ -55,7 +53,7 @@ export interface ProductCatalogueRequest {
 
 const ALL_PRODUCTS = 'All products'
 
-// The Canteen home page's URL for a category (by its handle) and page, e.g. /canteen?category=batteries&page=2
+// The Canteen home page's URL for a category and page, e.g. /canteen?category=BATTERIES&page=2
 export const canteenHref = ({ category, page }: { category?: string; page?: number } = {}): string => {
   const query = new URLSearchParams({
     ...(category && { category }),
@@ -64,25 +62,52 @@ export const canteenHref = ({ category, page }: { category?: string; page?: numb
   return query ? `${PATHS.LANDING_PAGE}?${query}` : PATHS.LANDING_PAGE
 }
 
-export const formatPrice = (amount: number | undefined): string => (amount === undefined ? '' : `£${amount.toFixed(2)}`)
+export const formatPrice = (amount: number | null | undefined): string =>
+  amount === null || amount === undefined ? '' : `£${amount.toFixed(2)}`
 
-export const formatAllergens = (allergens: string[] | undefined): string =>
-  allergens?.length ? `Contains: ${allergens.join(', ')}` : 'No allergens'
+// A selection category's name for people, e.g. 'HOT_DRINKS' is 'Hot drinks'
+export const formatCategoryName = (category: string): string => {
+  const words = category.replace(/_/g, ' ').trim().toLowerCase()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
-export const productHref = (handle: string): string =>
-  PATHS.PRODUCT_DETAILS_PAGE.replace(':id', encodeURIComponent(handle))
+// Empty if the allergens aren't known yet (null), so a product is never said to have none before it has been checked
+export const formatAllergens = (allergens: string[] | null | undefined): string => {
+  if (!allergens) return ''
+  if (allergens.length === 0) return 'No allergens'
+  return `Contains: ${allergens.join(', ')}`
+}
 
-const toProductCard = (product: Product): ProductCard => {
+export const productHref = (productId: string): string =>
+  PATHS.PRODUCT_DETAILS_PAGE.replace(':id', encodeURIComponent(productId))
+
+const toPence = (amount: number | null | undefined): number | null =>
+  amount === null || amount === undefined ? null : Math.round(amount * 100)
+
+// A product in the prison products list as a card
+const toProductCard = (product: PrisonProduct): ProductCard => ({
+  title: product.title,
+  productId: product.id,
+  href: productHref(product.id),
+  imageUrl: product.thumbnail,
+  allergens: formatAllergens(product.allergens),
+  price: formatPrice(product.price),
+  variantId: product.variantId,
+  unitPricePence: toPence(product.price),
+})
+
+// A product from getProduct as a card
+const productToCard = (product: Product): ProductCard => {
   const variant = product.variants[0]
   return {
     title: product.title,
-    handle: product.handle,
-    href: productHref(product.handle),
+    productId: product.id,
+    href: productHref(product.id),
     imageUrl: product.thumbnail,
     allergens: formatAllergens(product.metadata?.allergens),
     price: formatPrice(variant?.calculatedPrice.calculatedAmount),
     variantId: variant?.id ?? null,
-    unitPricePence: variant ? Math.round(variant.calculatedPrice.calculatedAmount * 100) : null,
+    unitPricePence: toPence(variant?.calculatedPrice.calculatedAmount),
   }
 }
 
@@ -90,14 +115,20 @@ export default class ProductCatalogueService {
   constructor(private readonly productCatalogueClient: ProductCatalogueClient) {}
 
   /**
-   * A product, by the handle in its page's URL, e.g. 1st-class-stamp. Undefined if the prison doesn't sell it, e.g. from
+   * A product, by the id in its page's URL, e.g. prod_01M9G6KTGC36AZZ5XC3KKH06F5. Undefined if the prison doesn't sell it, e.g. from
    * an old or mistyped link. The basket uses it too, so a product's title and price come from the catalogue, never the
    * browser
    */
-  async getProduct({ prisonId, handle }: { prisonId: string; handle: string }): Promise<ProductDetails | undefined> {
+  async getProduct({
+    prisonId,
+    productId,
+  }: {
+    prisonId: string
+    productId: string
+  }): Promise<ProductDetails | undefined> {
     try {
-      const { product } = await this.productCatalogueClient.getProduct({ prisonId, handle })
-      return { ...toProductCard(product), description: product.description ?? '' }
+      const { product } = await this.productCatalogueClient.getProduct({ prisonId, productId })
+      return { ...productToCard(product), description: product.description ?? '' }
     } catch (error) {
       if (error.responseStatus === 404) return undefined
       throw error
@@ -106,45 +137,44 @@ export default class ProductCatalogueService {
 
   async getProductCatalogue({ prisonId, category, page }: ProductCatalogueRequest): Promise<ProductCatalogue> {
     const requestedPage = Number.isInteger(page) && page > 0 ? page : 1
-    const getProducts = (categoryId?: string) =>
-      this.productCatalogueClient.getProducts({
+    const getPrisonProducts = (selectionCategory?: string) =>
+      this.productCatalogueClient.getPrisonProducts({
         prisonId,
-        categoryId,
+        category: selectionCategory,
         limit: PRODUCTS_PER_PAGE,
         offset: (requestedPage - 1) * PRODUCTS_PER_PAGE,
       })
 
-    // Without a category, the two requests are independent, so they're made at the same time. With one, the products
-    // request needs the category's id from the categories
-    const [{ productCategories }, allProducts] = await Promise.all([
-      this.productCatalogueClient.getProductCategories(prisonId),
-      category ? undefined : getProducts(),
-    ])
-    const selectedCategory = category
-      ? productCategories.find(productCategory => productCategory.handle === category)
-      : undefined
-    const { products, count } = allProducts ?? (await getProducts(selectedCategory?.id))
+    // Categories are upper case, e.g. BATTERIES, but a link may have been typed or changed
+    const requestedCategory = category?.trim().toUpperCase() || undefined
+    let response = await getPrisonProducts(requestedCategory)
 
-    const allProductsCount = productCategories.reduce(
-      (total, productCategory) => total + productCategory.productCount,
-      0,
-    )
+    // The response has every category, whichever was requested, so it shows if the requested one is known. If not,
+    // e.g. from an old link, all products are shown, as with no category
+    const isKnown = (name?: string) => response.categories.some(productCategory => productCategory.name === name)
+    const selectedCategory = isKnown(requestedCategory) ? requestedCategory : undefined
+    if (requestedCategory && !selectedCategory) {
+      response = await getPrisonProducts()
+    }
+
+    const { products, count, categories } = response
+    const allProductsCount = categories.reduce((total, productCategory) => total + productCategory.count, 0)
 
     return {
-      heading: selectedCategory?.name ?? ALL_PRODUCTS,
+      heading: selectedCategory ? formatCategoryName(selectedCategory) : ALL_PRODUCTS,
       totalCount: count,
       categoryNavigation: [
         { text: `${ALL_PRODUCTS} (${allProductsCount})`, href: canteenHref(), active: !selectedCategory },
-        ...productCategories.map(productCategory => ({
-          text: `${productCategory.name} (${productCategory.productCount})`,
-          href: canteenHref({ category: productCategory.handle }),
-          active: productCategory === selectedCategory,
+        ...categories.map((productCategory: PrisonProductCategory) => ({
+          text: `${formatCategoryName(productCategory.name)} (${productCategory.count})`,
+          href: canteenHref({ category: productCategory.name }),
+          active: productCategory.name === selectedCategory,
         })),
       ],
       products: products.map(toProductCard),
       page: requestedPage,
       totalPages: Math.ceil(count / PRODUCTS_PER_PAGE),
-      category: selectedCategory?.handle,
+      category: selectedCategory,
     }
   }
 }

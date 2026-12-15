@@ -31,7 +31,7 @@ export default class ProductDetailsPageHandler implements PageHandler {
 
     const product = await this.productCatalogueService.getProduct({
       prisonId: user.establishment.agency_id,
-      handle: req.params.id as string,
+      productId: req.params.id as string,
     })
     if (!product) {
       // E.g. an old or mistyped link, or a product the prison doesn't sell

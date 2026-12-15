@@ -16,8 +16,8 @@ jest.mock('../services/telemetryService')
 const prisonerUser = { ...user, displayName: 'John Smith' } as HmppsUser
 
 // What the basket controls send: the product and the change, not its title or price, which come from the catalogue
-const stamp = { variantId: 'variant_10p-postage-stamp', handle: '10p-postage-stamp' }
-const firstClass = { variantId: 'variant_1st-class-stamp', handle: '1st-class-stamp' }
+const stamp = { variantId: 'variant_10p-postage-stamp', productId: 'prod_10p-postage-stamp' }
+const firstClass = { variantId: 'variant_1st-class-stamp', productId: 'prod_1st-class-stamp' }
 
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 
@@ -29,8 +29,7 @@ beforeEach(() => {
       auditService,
       telemetryService: new TelemetryService() as jest.Mocked<TelemetryService>,
       productCatalogueService: new ProductCatalogueService({
-        getProductCategories: digitalCanteenApiMocks.getProductCategories.mock,
-        getProducts: digitalCanteenApiMocks.getProducts.mock,
+        getPrisonProducts: digitalCanteenApiMocks.getPrisonProducts.mock,
         getProduct: digitalCanteenApiMocks.getProduct.mock,
       }),
       canteenService: new CanteenService({
@@ -169,9 +168,9 @@ describe('POST /canteen/basket', () => {
       await browser()
         .post('/canteen/basket')
         .type('form')
-        .send({ ...stamp, change: 'add', returnTo: '/canteen/product/10p-postage-stamp' })
+        .send({ ...stamp, change: 'add', returnTo: '/canteen/product/prod_10p-postage-stamp' })
         .expect(303)
-        .expect('Location', '/canteen/product/10p-postage-stamp#basket-control-variant_10p-postage-stamp')
+        .expect('Location', '/canteen/product/prod_10p-postage-stamp#basket-control-variant_10p-postage-stamp')
     })
 
     it("returns to the page, not a removed product's control, from the basket's review", async () => {
@@ -217,7 +216,7 @@ describe('POST /canteen/basket', () => {
       })
       expect(res.body.html).toMatch(/data-qa="product-quantity">\s*1/)
       expect(res.body.html).toContain('name="returnTo" value="/canteen?page=2"')
-      expect(res.body.html).toContain('name="handle" value="10p-postage-stamp"')
+      expect(res.body.html).toContain('name="productId" value="prod_10p-postage-stamp"')
       expect(res.body.html).not.toContain('data-basket-action="remove"')
     })
 
@@ -260,9 +259,9 @@ describe('POST /canteen/basket', () => {
       ['an unknown change', { ...stamp, change: 'set' }],
       ['no change', { ...stamp }],
       ['an invalid variant id', { ...stamp, variantId: '../../etc', change: 'add' }],
-      ['an invalid handle', { ...stamp, handle: '../../etc', change: 'add' }],
-      ['no handle', { variantId: stamp.variantId, change: 'add' }],
-      ['a product not in the catalogue', { variantId: 'variant_free-tv', handle: 'free-tv', change: 'add' }],
+      ['an invalid product id', { ...stamp, productId: '../../etc', change: 'add' }],
+      ['no product id', { variantId: stamp.variantId, change: 'add' }],
+      ['a product not in the catalogue', { variantId: 'variant_free-tv', productId: 'prod_free-tv', change: 'add' }],
       ["another product's variant", { ...stamp, variantId: firstClass.variantId, change: 'add' }],
     ])('with %s', async (_reason, body) => {
       const agent = browser()
@@ -336,7 +335,7 @@ describe('safeReturnTo', () => {
     ['https://example.com/canteen', '/canteen'],
     ['//example.com/canteen', '/canteen'],
     ['/canteen/../staff-canteen', '/canteen'],
-    ['/canteen/product/1st-class-stamp', '/canteen/product/1st-class-stamp'],
+    ['/canteen/product/prod_1st-class-stamp', '/canteen/product/prod_1st-class-stamp'],
     ['/canteen/basket', '/canteen'],
     ['/canteen-other', '/canteen'],
     ['/staff-canteen', '/canteen'],

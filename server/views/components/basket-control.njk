@@ -4,7 +4,7 @@
   A product's basket control, the same on every page: Add to basket, or, once it's in the basket, its quantity with
   buttons to remove or add one. See docs/BASKET_CONTROLS.md.
 
-  product: { variantId, handle, title, quantity, atMaxQuantity }, e.g. from BasketService.withQuantities
+  product: { variantId, productId, title, quantity, atMaxQuantity }, e.g. from BasketService.withQuantities
   returnTo: the page to return to after a change, usually the page's own URL
   options.review: for reviewing the basket, e.g. at checkout: − can't go below 1, and a Remove button removes the
     product. A removed product has no control. Its row must be inside a data-basket-row element (see basket-rows.njk)
@@ -20,7 +20,7 @@
   <form class="app-basket-control{% if review %} app-basket-control--review{% endif %}" id="basket-control-{{ product.variantId }}" method="post" action="/canteen/basket" data-module="app-basket-control"{% if review %} data-basket-review{% endif %}>
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
     <input type="hidden" name="variantId" value="{{ product.variantId }}">
-    <input type="hidden" name="handle" value="{{ product.handle }}">
+    <input type="hidden" name="productId" value="{{ product.productId }}">
     <input type="hidden" name="returnTo" value="{{ returnTo }}">
     {% if review %}
       <input type="hidden" name="mode" value="review">

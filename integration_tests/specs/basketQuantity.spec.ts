@@ -12,6 +12,7 @@ test.describe('Adding products to the basket, and changing their quantity', () =
     await resetStubs()
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await loginWithPrisonerAuth(page)
     await page.goto('/canteen')
   })
@@ -126,7 +127,7 @@ test.describe('Adding products to the basket, and changing their quantity', () =
     canteenPage = await CanteenHomePage.verifyOnPage(page)
     await expect(canteenPage.basketLabel).toHaveText('Basket total (1 item)')
 
-    await page.goto('/canteen?category=stamps-stationery-and-cards')
+    await page.goto('/canteen?category=STAMPS_STATIONERY_AND_CARDS')
     canteenPage = await CanteenHomePage.verifyOnPage(page)
     await expect(canteenPage.productCard(TEN_PENCE_STAMP).locator('[data-qa="product-quantity"]')).toHaveText(
       '1 in basket',
@@ -155,8 +156,9 @@ test.describe('Without JavaScript', () => {
     await resetStubs()
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await loginWithPrisonerAuth(page)
-    await page.goto('/canteen?category=stamps-stationery-and-cards')
+    await page.goto('/canteen?category=STAMPS_STATIONERY_AND_CARDS')
   })
 
   test('the basket controls work as forms, returning to the same page', async ({ page }) => {
@@ -168,7 +170,7 @@ test.describe('Without JavaScript', () => {
       .click()
 
     await expect(page).toHaveURL(
-      /\/canteen\?category=stamps-stationery-and-cards#basket-control-variant_10p-postage-stamp$/,
+      /\/canteen\?category=STAMPS_STATIONERY_AND_CARDS#basket-control-variant_10p-postage-stamp$/,
     )
     canteenPage = await CanteenHomePage.verifyOnPage(page)
     await expect(canteenPage.productCard(TEN_PENCE_STAMP).locator('[data-qa="product-quantity"]')).toHaveText(

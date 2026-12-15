@@ -6,7 +6,7 @@ import config from '../../server/config'
 import { PATHS } from '../../server/constants/paths'
 
 // A product in the app's mock API responses (server/data/mocks)
-const PRODUCT_PAGE = '/canteen/product/1st-class-stamp'
+const PRODUCT_PAGE = '/canteen/product/prod_1st-class-stamp'
 
 test.describe('Canteen Product details page', () => {
   test.beforeEach(async ({ page }) => {
@@ -86,7 +86,8 @@ test.describe('Canteen Product details page', () => {
 
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
-    await page.goto('/canteen?category=stamps-stationery-and-cards')
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
+    await page.goto('/canteen?category=STAMPS_STATIONERY_AND_CARDS')
     await expect(page.locator('[data-basket-label]')).toHaveText('Basket total (1 item)')
     await expect(
       page.locator('[data-qa="product-card"]', { hasText: '1st Class Stamp' }).locator('[data-qa="product-quantity"]'),

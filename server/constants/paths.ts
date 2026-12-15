@@ -14,9 +14,8 @@ export const PATHS = {
   ADD_LINE_ITEM: '/api/add-line-item',
   REMOVE_LINE_ITEM: '/api/remove-line-item',
   REMOVE_BASKET: '/api/remove-basket',
-  PRODUCT_CATEGORIES: '/api/product-categories',
-  PRODUCTS: '/api/products',
-  PRODUCT: '/api/products/:handle',
+  PRISON_PRODUCTS: '/api/prison-products/:prisonId',
+  PRODUCT: '/api/products/:productId',
   RETRIEVE_CONTACTS: '/api/prisoner-contacts/:prisonerNumber',
   RETRIEVE_PRISONER_BALANCES: '/api/prisoner-balance/:prisonNumber',
 }

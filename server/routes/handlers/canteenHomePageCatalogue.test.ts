@@ -16,8 +16,7 @@ const auditService = new AuditService(null) as jest.Mocked<AuditService>
 const telemetryService = new TelemetryService() as jest.Mocked<TelemetryService>
 // The mock API responses' catalogue (13 categories and 159 products), so the tests use the same data as dev
 const mockProductCatalogueClient = (): ProductCatalogueClient => ({
-  getProductCategories: digitalCanteenApiMocks.getProductCategories.mock,
-  getProducts: digitalCanteenApiMocks.getProducts.mock,
+  getPrisonProducts: digitalCanteenApiMocks.getPrisonProducts.mock,
   getProduct: digitalCanteenApiMocks.getProduct.mock,
 })
 const productCatalogueService = new ProductCatalogueService(mockProductCatalogueClient())
@@ -87,17 +86,17 @@ describe('GET /canteen product catalogue', () => {
       expect(items).toHaveLength(14)
       expect(items.slice(0, 3)).toEqual([
         { text: 'All products (159)', href: '/canteen', active: true },
-        { text: 'Batteries (2)', href: '/canteen?category=batteries', active: false },
-        { text: 'Biscuits and bakery (15)', href: '/canteen?category=biscuits-and-bakery', active: false },
+        { text: 'Batteries (2)', href: '/canteen?category=BATTERIES', active: false },
+        { text: 'Biscuits and bakery (15)', href: '/canteen?category=BISCUITS_AND_BAKERY', active: false },
       ])
       expect(items.at(-1).text).toEqual('Toiletries and health (12)')
     })
 
     it('shows the selected category as active, and its products', async () => {
-      const html = await getPage('/canteen?category=batteries')
+      const html = await getPage('/canteen?category=BATTERIES')
 
       expect(categoryItems(html).filter(item => item.active)).toEqual([
-        { text: 'Batteries (2)', href: '/canteen?category=batteries', active: true },
+        { text: 'Batteries (2)', href: '/canteen?category=BATTERIES', active: true },
       ])
       expect(productsHeading(html)).toEqual('Batteries (2)')
       expect(productCards(html)).toHaveLength(2)
@@ -119,7 +118,7 @@ describe('GET /canteen product catalogue', () => {
         '<img class="app-product-card__image" src="/assets/images/products/placeholder.svg" alt=""',
       )
       expect(card).toMatch(
-        /<a class="govuk-link app-product-card__link" href="\/canteen\/product\/10p-postage-stamp"[^>]*>10p Postage Stamp<\/a>/,
+        /<a class="govuk-link app-product-card__link" href="\/canteen\/product\/prod_10p-postage-stamp"[^>]*>10p Postage Stamp<\/a>/,
       )
       expect(card).toMatch(/data-qa="product-allergens">No allergens</)
       expect(card).toMatch(/data-qa="product-price">£0.10</)
@@ -134,7 +133,7 @@ describe('GET /canteen product catalogue', () => {
     })
 
     it("shows a product's allergens", async () => {
-      const cards = productCards(await getPage('/canteen?category=sweets-and-snacks'))
+      const cards = productCards(await getPage('/canteen?category=SWEETS_AND_SNACKS'))
 
       const chocolate = cards.find(card => card.includes('Milk Chocolate Bar'))
       expect(chocolate).toMatch(/data-qa="product-allergens">Contains: milk, soya</)
@@ -160,20 +159,20 @@ describe('GET /canteen product catalogue', () => {
     })
 
     it('keeps the selected category in the page links', async () => {
-      const html = await getPage('/canteen?category=chilled-and-dairy')
+      const html = await getPage('/canteen?category=CHILLED_AND_DAIRY')
 
-      expect(linkHref(html, 'govuk-pagination__next')).toEqual('/canteen?category=chilled-and-dairy&page=2')
+      expect(linkHref(html, 'govuk-pagination__next')).toEqual('/canteen?category=CHILLED_AND_DAIRY&page=2')
     })
 
     it.each([
       ['/canteen?page=99', '/canteen?page=14'],
-      ['/canteen?category=batteries&page=5', '/canteen?category=batteries&page=1'],
+      ['/canteen?category=BATTERIES&page=5', '/canteen?category=BATTERIES&page=1'],
     ])('redirects %s, past the last page, to the last page', async (url, lastPage) => {
       await request(app).get(url).expect(302).expect('Location', lastPage)
     })
 
     it('is not shown when there is only one page', async () => {
-      const html = await getPage('/canteen?category=batteries')
+      const html = await getPage('/canteen?category=BATTERIES')
 
       expect(html).not.toContain('govuk-pagination')
     })
@@ -199,13 +198,16 @@ describe('GET /canteen when the product catalogue is unavailable', () => {
   it.each([
     [
       'the products endpoint returns 404',
-      { ...mockProductCatalogueClient(), getProducts: () => Promise.reject(apiError(404)) },
+      { ...mockProductCatalogueClient(), getPrisonProducts: () => Promise.reject(apiError(404)) },
     ],
     [
-      'the categories endpoint returns 403',
-      { ...mockProductCatalogueClient(), getProductCategories: () => Promise.reject(apiError(403)) },
+      'the products endpoint returns 403',
+      { ...mockProductCatalogueClient(), getPrisonProducts: () => Promise.reject(apiError(403)) },
     ],
-    ['the API times out', { ...mockProductCatalogueClient(), getProducts: () => Promise.reject(new Error('Timeout')) }],
+    [
+      'the API times out',
+      { ...mockProductCatalogueClient(), getPrisonProducts: () => Promise.reject(new Error('Timeout')) },
+    ],
   ])('still shows the rest of the page, with a message in place of the products, when %s', async (_when, client) => {
     const html = await request(appWithCatalogue(client))
       .get('/canteen')

@@ -22,8 +22,7 @@ beforeEach(() => {
       telemetryService: new TelemetryService() as jest.Mocked<TelemetryService>,
       // The mock API's catalogue, so the tests use the same products as dev
       productCatalogueService: new ProductCatalogueService({
-        getProductCategories: digitalCanteenApiMocks.getProductCategories.mock,
-        getProducts: digitalCanteenApiMocks.getProducts.mock,
+        getPrisonProducts: digitalCanteenApiMocks.getPrisonProducts.mock,
         getProduct: digitalCanteenApiMocks.getProduct.mock,
       }),
     },
@@ -35,8 +34,8 @@ afterEach(() => {
   jest.resetAllMocks()
 })
 
-const PAGE = '/canteen/product/1st-class-stamp'
-const firstClass = { variantId: 'variant_1st-class-stamp', handle: '1st-class-stamp' }
+const PAGE = '/canteen/product/prod_1st-class-stamp'
+const firstClass = { variantId: 'variant_1st-class-stamp', productId: 'prod_1st-class-stamp' }
 
 describe('GET /canteen/product/:id', () => {
   it('shows the product from the catalogue: its title, description, price, allergens and image', async () => {
@@ -54,7 +53,7 @@ describe('GET /canteen/product/:id', () => {
     const res = await request(app).get(PAGE).expect(200)
 
     expect(res.text).toContain('id="basket-control-variant_1st-class-stamp"')
-    expect(res.text).toContain('name="handle" value="1st-class-stamp"')
+    expect(res.text).toContain('name="productId" value="prod_1st-class-stamp"')
     expect(res.text).toContain(`name="returnTo" value="${PAGE}"`)
     expect(res.text).toContain('data-basket-action="add"')
     expect(res.text).toContain('Basket total (0 items)')
