@@ -123,6 +123,12 @@ export default class BasketService {
   private async findProduct({ prisonId, handle, variantId }: BasketChange): Promise<BasketProduct | undefined> {
     const product = await this.productCatalogueService.getProduct({ prisonId, handle })
     if (!product || product.variantId !== variantId || product.unitPricePence === null) return undefined
-    return { variantId, handle: product.handle, title: product.title, unitPricePence: product.unitPricePence }
+    return {
+      variantId,
+      handle: product.handle,
+      title: product.title,
+      unitPricePence: product.unitPricePence,
+      image: product.imageUrl,
+    }
   }
 }

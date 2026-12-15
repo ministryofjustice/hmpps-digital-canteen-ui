@@ -41,11 +41,6 @@
           <span class="govuk-visually-hidden">Add one more {{ product.title }}</span>
         </button>
       </div>
-      {% if review %}
-        <button type="submit" name="change" value="remove" class="app-basket-control__remove govuk-link" data-basket-action="remove">
-          Remove<span class="govuk-visually-hidden"> {{ product.title }} from basket</span>
-        </button>
-      {% endif %}
     {% else %}
       {{ govukButton({
         html: 'Add to basket<span class="govuk-visually-hidden"> ' + (product.title | escape) + '</span>',
