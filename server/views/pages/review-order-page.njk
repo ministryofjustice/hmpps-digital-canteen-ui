@@ -82,6 +82,7 @@
   <div class="govuk-button-group">
     {{ govukButton({
       text: "Send order",
+      disabled: not basketItems.length,
       type: "submit"
     }) }}
 

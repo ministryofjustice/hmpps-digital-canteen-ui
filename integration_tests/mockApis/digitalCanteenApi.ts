@@ -103,4 +103,10 @@ export const addBasketItems = async (page: Page) => {
       name: '10p Postage Stamp',
     })
     .click()
+
+  await page
+    .getByRole('button', {
+      name: 'Apple Juice 1L',
+    })
+    .click()
 }
