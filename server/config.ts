@@ -14,17 +14,42 @@ function get<T>(name: string, fallback: T, options = { requireInProduction: fals
 
 const requiredInProduction = { requireInProduction: true }
 
+/*
+ * Mock API responses: see server/data/mocks/README.md
+ * Only allowed in dev, test and local development, so a missing or new ENVIRONMENT_NAME can't switch them on anywhere
+ * else. ENVIRONMENT_NAME is used, not NODE_ENV, as deployed dev runs with NODE_ENV=production
+ */
+export const mockSettings = (env: Record<string, string | undefined> = process.env) => {
+  const environmentName = (env.ENVIRONMENT_NAME ?? '').toUpperCase()
+  const local = environmentName === '' && env.NODE_ENV !== 'production'
+  const mocksAllowed = local || ['DEV', 'TEST'].includes(environmentName)
+  const mockApi = env.MOCK_API === 'true'
+
+  if (mockApi && !mocksAllowed) {
+    throw new Error(
+      `MOCK_API=true isn't allowed in ${environmentName || 'this environment'}: mock API responses are only used in dev, test and local development`,
+    )
+  }
+  return { mockApi, mocksAllowed }
+}
+
 const auditConfig = () => {
   const auditEnabled = get('AUDIT_ENABLED', 'false') === 'true'
-  return {
+  const requiredIfEnabled = auditEnabled ? requiredInProduction : undefined
+  const serviceName = get('AUDIT_SERVICE_NAME', 'UNASSIGNED', requiredIfEnabled)
+  const region = get('AUDIT_SQS_REGION', 'eu-west-2')
+
+  // Each audited user group has its own HMPPS audit queue
+  const auditQueue = (queueUrlEnvVar: string) => ({
     enabled: auditEnabled,
-    queueUrl: get(
-      'AUDIT_SQS_QUEUE_URL',
-      'http://localhost:4566/000000000000/mainQueue',
-      auditEnabled ? requiredInProduction : undefined,
-    ),
-    serviceName: get('AUDIT_SERVICE_NAME', 'UNASSIGNED', auditEnabled ? requiredInProduction : undefined),
-    region: get('AUDIT_SQS_REGION', 'eu-west-2'),
+    queueUrl: get(queueUrlEnvVar, 'http://localhost:4566/000000000000/mainQueue', requiredIfEnabled),
+    serviceName,
+    region,
+  })
+
+  return {
+    staff: auditQueue('AUDIT_SQS_QUEUE_URL'),
+    prisoner: auditQueue('AUDIT_PRISONER_SQS_QUEUE_URL'),
   }
 }
 
@@ -123,6 +148,7 @@ export default {
   },
   ingressUrl: get('INGRESS_URL', 'http://localhost:3000', requiredInProduction),
   environmentName: get('ENVIRONMENT_NAME', ''),
+  mocks: mockSettings(),
   shutterEnabled: get('SHUTTER_ENABLED', 'false') === 'true',
   prisonerAppsUrl: get(
     'PRISONER_APPS_URL',

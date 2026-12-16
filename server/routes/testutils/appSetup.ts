@@ -7,13 +7,13 @@ import routes from '../index'
 import nunjucksSetup from '../../utils/nunjucksSetup'
 import errorHandler from '../../errorHandler'
 import type { Services } from '../../services'
-import AuditService from '../../services/auditService'
+import AuditService, { HmppsAuditClients } from '../../services/auditService'
 import { HmppsUser, PrisonUser } from '../../interfaces/hmppsUser'
 import setUpWebSession from '../../middleware/setUpWebSession'
-import HmppsAuditClient from '../../data/hmppsAuditClient'
 import { DigitalCanteenApiClient } from '../../data'
 import CanteenService from '../../services/canteenService'
 import TelemetryService from '../../services/telemetryService'
+import BasketService from '../../services/basketService'
 import { ApplicationInfo } from '../../applicationInfo'
 import { PortalType } from '../../@types/portalTypes'
 
@@ -103,7 +103,7 @@ function appSetup(
 export function appWithAllRoutes({
   production = false,
   services = {
-    auditService: new AuditService({} as HmppsAuditClient) as jest.Mocked<AuditService>,
+    auditService: new AuditService({} as HmppsAuditClients) as jest.Mocked<AuditService>,
     canteenService: new CanteenService({} as DigitalCanteenApiClient) as jest.Mocked<CanteenService>,
     telemetryService: new TelemetryService() as jest.Mocked<TelemetryService>,
   },
@@ -115,5 +115,7 @@ export function appWithAllRoutes({
   userSupplier?: () => HmppsUser
   portalType?: PortalType
 }): Express {
-  return appSetup(services as Services, production, userSupplier, portalType)
+  // The session basket, with the test's product catalogue, unless the test gives its own
+  const basketService = services.basketService ?? new BasketService(services.productCatalogueService)
+  return appSetup({ ...services, basketService } as Services, production, userSupplier, portalType)
 }

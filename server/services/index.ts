@@ -3,16 +3,22 @@ import AuditService from './auditService'
 import CanteenService from './canteenService'
 import TelemetryService from './telemetryService'
 import MedusaBasketService from './medusaBasketService'
+import ProductCatalogueService from './productCatalogueService'
+import BasketService from './basketService'
 
 export const services = () => {
-  const { applicationInfo, hmppsAuditClient, digitalCanteenApiClient } = dataAccess()
+  const { applicationInfo, hmppsAuditClients, digitalCanteenApiClient } = dataAccess()
+
+  const productCatalogueService = new ProductCatalogueService(digitalCanteenApiClient)
 
   return {
     applicationInfo,
-    auditService: new AuditService(hmppsAuditClient),
+    auditService: new AuditService(hmppsAuditClients),
     telemetryService: new TelemetryService(),
     canteenService: new CanteenService(digitalCanteenApiClient),
     medusaBasketService: new MedusaBasketService(digitalCanteenApiClient),
+    productCatalogueService,
+    basketService: new BasketService(productCatalogueService),
   }
 }
 

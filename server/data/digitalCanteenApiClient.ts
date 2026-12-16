@@ -2,29 +2,32 @@ import { RestClient, asSystem } from '@ministryofjustice/hmpps-rest-client'
 import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import config from '../config'
 import logger from '../../logger'
+import { BalanceResponse, CreateMedusaUserRequest } from '../model/canteen.model'
+import { PATHS } from '../constants/paths'
 import {
   AddLineItemsRequest,
   AddLineItemsResponse,
-  CompleteCartResponse,
-  CreateMedusaUserRequest,
-  EnrichedPrisoner,
   GetBasketRequest,
   GetBasketResponse,
-  PaymentRequest,
-  PolicyEvaluation,
-  PolicyResult,
   RemoveBasketRequest,
   RemoveLineItemFromBasketRequest,
   RemoveLineItemsResponse,
-} from '../canteen.model'
-import { PATHS } from '../constants/paths'
+  StatusResponse,
+} from '../model/medusa.basket.model'
+import {
+  ProductCategoriesResponse,
+  ProductRequest,
+  ProductResponse,
+  ProductsRequest,
+  ProductsResponse,
+} from '../model/medusa.product.model'
 
 export default class DigitalCanteenApiClient extends RestClient {
   constructor(authenticationClient: AuthenticationClient) {
     super('Digital Canteen API', config.apis.digitalCanteenApi, logger, authenticationClient)
   }
 
-  async createMedusaUser({ metadata }: CreateMedusaUserRequest): Promise<string> {
+  async createMedusaUser({ metadata }: CreateMedusaUserRequest): Promise<StatusResponse> {
     return this.post(
       {
         path: PATHS.CREATE_MEDUSA_USER,
@@ -64,7 +67,7 @@ export default class DigitalCanteenApiClient extends RestClient {
     )
   }
 
-  async removeBasket({ metadata }: RemoveBasketRequest): Promise<string> {
+  async removeBasket({ metadata }: RemoveBasketRequest): Promise<StatusResponse> {
     return this.post(
       {
         path: PATHS.REMOVE_BASKET,
@@ -74,30 +77,40 @@ export default class DigitalCanteenApiClient extends RestClient {
     )
   }
 
-  async evaluate(policyEvaluation: PolicyEvaluation): Promise<PolicyResult> {
-    return this.post(
-      {
-        path: `/api/opa/evaluate`,
-        data: { ...policyEvaluation },
-      },
-      asSystem(),
-    )
-  }
-
-  async retrievePrisonerBalances(prisonerNumber: string): Promise<EnrichedPrisoner> {
+  async retrievePrisonerBalances(prisonerNumber: string): Promise<BalanceResponse> {
     return this.get(
       {
-        path: `/api/prisoner-enrichment/${prisonerNumber}`,
+        path: PATHS.RETRIEVE_PRISONER_BALANCES.replace(':prisonNumber', prisonerNumber),
       },
       asSystem(),
     )
   }
 
-  async completePayment(cartId: string, paymentRequest: PaymentRequest): Promise<CompleteCartResponse> {
-    return this.post(
+  async getProductCategories(prisonId: string): Promise<ProductCategoriesResponse> {
+    return this.get(
       {
-        path: `/api/carts/${cartId}/checkout`,
-        data: { ...paymentRequest },
+        path: PATHS.PRODUCT_CATEGORIES,
+        query: { prisonId },
+      },
+      asSystem(),
+    )
+  }
+
+  async getProducts({ prisonId, categoryId, limit, offset }: ProductsRequest): Promise<ProductsResponse> {
+    return this.get(
+      {
+        path: PATHS.PRODUCTS,
+        query: { prisonId, limit, offset, ...(categoryId && { categoryId }) },
+      },
+      asSystem(),
+    )
+  }
+
+  async getProduct({ prisonId, handle }: ProductRequest): Promise<ProductResponse> {
+    return this.get(
+      {
+        path: PATHS.PRODUCT.replace(':handle', encodeURIComponent(handle)),
+        query: { prisonId },
       },
       asSystem(),
     )

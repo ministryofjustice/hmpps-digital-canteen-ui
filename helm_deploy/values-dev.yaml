@@ -19,7 +19,17 @@ generic-service:
     DIGITAL_CANTEEN_API_URL: "https://digital-canteen-dev.prison.service.justice.gov.uk"
     ENVIRONMENT_NAME: DEV
     SHUTTER_ENABLED: "false"
-    AUDIT_ENABLED: "false"
+    AUDIT_ENABLED: "true"
+
+  # HMPPS audit queues, one per audited user group. IRSA grants the service account write access.
+  # Only in the environments with audit enabled, as the secrets don't exist in the other namespaces
+  namespace_secrets:
+    # Staff: created by the hmpps-audit namespace
+    sqs-hmpps-audit-secret:
+      AUDIT_SQS_QUEUE_URL: 'sqs_queue_url'
+    # Prisoner: created in this namespace
+    sqs-hmpps-prisoner-audit-secret:
+      AUDIT_PRISONER_SQS_QUEUE_URL: 'sqs_queue_url'
 
 generic-prometheus-alerts:
   businessHoursOnly: true

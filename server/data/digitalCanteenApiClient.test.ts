@@ -42,4 +42,78 @@ describe('DigitalCanteenApiClient', () => {
       expect(result).toEqual({ status: 'success' })
     })
   })
+
+  describe('getProductCategories', () => {
+    it("should make a GET request to /api/product-categories for the prisoner's prison", async () => {
+      const token = 'test-system-token'
+      mockAuthenticationClient.getToken.mockResolvedValue(token)
+      const response = {
+        productCategories: [{ id: 'pcat_batteries', name: 'Batteries', handle: 'batteries', productCount: 2 }],
+      }
+
+      nock(config.apis.digitalCanteenApi.url)
+        .get('/api/product-categories')
+        .query({ prisonId: 'HEI' })
+        .matchHeader('authorization', `Bearer ${token}`)
+        .reply(200, response)
+
+      const result = await digitalPinPhoneApiClient.getProductCategories('HEI')
+
+      expect(nock.isDone()).toBe(true)
+      expect(result).toEqual(response)
+    })
+  })
+
+  describe('getProducts', () => {
+    const response = { products: [] as never[], count: 0, offset: 12, limit: 12 }
+
+    it('should make a GET request to /api/products for a page of all products', async () => {
+      mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
+
+      nock(config.apis.digitalCanteenApi.url)
+        .get('/api/products')
+        .query({ prisonId: 'HEI', limit: '12', offset: '12' })
+        .reply(200, response)
+
+      const result = await digitalPinPhoneApiClient.getProducts({ prisonId: 'HEI', limit: 12, offset: 12 })
+
+      expect(nock.isDone()).toBe(true)
+      expect(result).toEqual(response)
+    })
+
+    it("should request a category's products", async () => {
+      mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
+
+      nock(config.apis.digitalCanteenApi.url)
+        .get('/api/products')
+        .query({ prisonId: 'HEI', categoryId: 'pcat_batteries', limit: '12', offset: '0' })
+        .reply(200, response)
+
+      await digitalPinPhoneApiClient.getProducts({
+        prisonId: 'HEI',
+        categoryId: 'pcat_batteries',
+        limit: 12,
+        offset: 0,
+      })
+
+      expect(nock.isDone()).toBe(true)
+    })
+  })
+
+  describe('getProduct', () => {
+    it('should make a GET request to /api/products/{handle} for one product', async () => {
+      mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
+      const response = { product: { id: 'prod_1st-class-stamp', handle: '1st-class-stamp' } }
+
+      nock(config.apis.digitalCanteenApi.url)
+        .get('/api/products/1st-class-stamp')
+        .query({ prisonId: 'HEI' })
+        .reply(200, response)
+
+      const result = await digitalPinPhoneApiClient.getProduct({ prisonId: 'HEI', handle: '1st-class-stamp' })
+
+      expect(nock.isDone()).toBe(true)
+      expect(result).toEqual(response)
+    })
+  })
 })

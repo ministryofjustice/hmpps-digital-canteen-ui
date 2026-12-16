@@ -1,0 +1,112 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% set tableRows = [] %}
+{% for item in orderItems %}
+  {% set tableRows = (tableRows.push([
+    { html: '<strong>' + item.name + '</strong><br><span class="govuk-body-s govuk-!-margin-bottom-0">' + item.description + '</span>' },
+    { text: item.quantity },
+    { text: "£ " + item.price, format: "numeric" }
+  ]), tableRows) %}
+{% endfor %}
+
+{% set homeLinkHref = launchpadHome %}
+
+{% block beforeContent %}
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-three-quarters">
+      {{ govukBreadcrumbs({
+              classes: "govuk-!-margin-bottom-2",
+                items: [
+                  {
+                    text: "Home",
+                    href: launchpadHome
+                  },
+                  {
+                    text: "Canteen",
+                    href: "/"
+                  }
+                ]
+       }) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {{ govukPanel({
+      titleText: "Canteen order submitted",
+      html: 'Order date<br><strong>' + orderDate + '</strong>'
+    }) }}
+
+    <h2 class="govuk-heading-l govuk-!-margin-top-6">Order details</h2>
+
+    {{ govukTable({
+        attributes: {
+            "data-module": "moj-sortable-table"
+        },
+        head: [
+          {
+            text: "Item",
+            attributes: {
+                "aria-sort": "none"
+            }
+          },
+          {
+            text: "Quantity",
+            attributes: {
+                "aria-sort": "none"
+            }
+          },
+          {
+            text: "Price",
+            format: "numeric",
+            attributes: {
+                "aria-sort": "none"
+            }
+          }
+        ],
+        rows: tableRows
+    }) }}
+
+    <h2 class="govuk-heading-s govuk-!-margin-top-6 app-heading--blue">Your money</h2>
+
+    {{ govukSummaryList({
+      rows: [
+        {
+          key: { text: "Spends" },
+          value: { text: "£ " + spends }
+        },
+        {
+          key: { text: "Order total" },
+          value: { text: "£ " + orderTotal }
+        },
+        {
+          key: { text: "Spends after order", classes: "govuk-!-font-weight-bold" },
+          value: { text: "£ " + spendsAfterOrder, classes: "govuk-!-font-weight-bold" }
+        }
+      ]
+    }) }}
+
+    <h2 class="govuk-heading-l govuk-!-margin-top-8">What happens next</h2>
+
+    <p class="govuk-body">
+      Go to <a href="/order-history" class="govuk-link">Your order</a> history to see what is happening with your order. You can also make changes to your order until the Canteen closes.
+    </p>
+
+    {{ govukButton({
+      text: "Back to Canteen",
+      href: "/"
+    }) }}
+
+  </div>
+</div>
+
+{% endblock %}

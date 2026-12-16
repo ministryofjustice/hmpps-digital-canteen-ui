@@ -1,0 +1,64 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{#
+  A product's basket control, the same on every page: Add to basket, or, once it's in the basket, its quantity with
+  buttons to remove or add one. See docs/BASKET_CONTROLS.md.
+
+  product: { variantId, handle, title, quantity, atMaxQuantity }, e.g. from BasketService.withQuantities
+  returnTo: the page to return to after a change, usually the page's own URL
+  options.review: for reviewing the basket, e.g. at checkout: − can't go below 1, and a Remove button removes the
+    product. A removed product has no control. Its row must be inside a data-basket-row element (see basket-rows.njk)
+
+  A form, so it works without JavaScript. With JavaScript, assets/js/basketControls.ts submits it without reloading the
+  page, and replaces it with the control the server returns.
+  It only sends the product and the change: the server looks up the product's title and price in the catalogue.
+  The buttons are named "change", not "action", as a form field named "action" hides the form's action URL from scripts
+#}
+{% macro basketControl(product, csrfToken, returnTo, options = {}) %}
+  {% set review = options.review %}
+  {% if not (review and product.quantity < 1) %}
+  <form class="app-basket-control{% if review %} app-basket-control--review{% endif %}" id="basket-control-{{ product.variantId }}" method="post" action="/canteen/basket" data-module="app-basket-control"{% if review %} data-basket-review{% endif %}>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="variantId" value="{{ product.variantId }}">
+    <input type="hidden" name="handle" value="{{ product.handle }}">
+    <input type="hidden" name="returnTo" value="{{ returnTo }}">
+    {% if review %}
+      <input type="hidden" name="mode" value="review">
+    {% endif %}
+
+    {% if product.quantity > 0 %}
+      {% set atMinQuantity = review and product.quantity <= 1 %}
+      <div class="app-quantity-selector">
+        <button type="submit" name="change" value="decrease" class="app-quantity-selector__button" data-basket-action="decrease"{% if atMinQuantity %} disabled aria-disabled="true"{% endif %}>
+          <span aria-hidden="true">&minus;</span>
+          <span class="govuk-visually-hidden">Remove one {{ product.title }}</span>
+        </button>
+        <span class="app-quantity-selector__value" data-qa="product-quantity">
+          {{ product.quantity }}<span class="govuk-visually-hidden"> in basket</span>
+        </span>
+        <button type="submit" name="change" value="increase" class="app-quantity-selector__button" data-basket-action="increase"{% if product.atMaxQuantity %} disabled aria-disabled="true"{% endif %}>
+          <span aria-hidden="true">+</span>
+          <span class="govuk-visually-hidden">Add one more {{ product.title }}</span>
+        </button>
+      </div>
+      {% if review %}
+        <button type="submit" name="change" value="remove" class="app-basket-control__remove govuk-link" data-basket-action="remove">
+          Remove<span class="govuk-visually-hidden"> {{ product.title }} from basket</span>
+        </button>
+      {% endif %}
+    {% else %}
+      {{ govukButton({
+        html: 'Add to basket<span class="govuk-visually-hidden"> ' + (product.title | escape) + '</span>',
+        type: "submit",
+        name: "change",
+        value: "add",
+        classes: "app-basket-control__add govuk-!-margin-bottom-0",
+        attributes: {
+          "data-basket-action": "add",
+          "data-variant-id": product.variantId
+        }
+      }) }}
+    {% endif %}
+  </form>
+  {% endif %}
+{% endmacro %}

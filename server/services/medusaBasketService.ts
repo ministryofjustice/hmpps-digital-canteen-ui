@@ -1,10 +1,10 @@
+import { DigitalCanteenApiClient } from '../data'
 import {
   AddLineItemsRequest,
   GetBasketRequest,
   RemoveBasketRequest,
   RemoveLineItemFromBasketRequest,
-} from '../canteen.model'
-import { DigitalCanteenApiClient } from '../data'
+} from '../model/medusa.basket.model'
 
 export default class MedusaBasketService {
   constructor(private readonly digitalCanteenApiClient: DigitalCanteenApiClient) {}
