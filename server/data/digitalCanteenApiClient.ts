@@ -100,13 +100,30 @@ export default class DigitalCanteenApiClient extends RestClient {
     )
   }
 
+  /*
+   * Workaround until GET /api/products/{productId} is implemented.
+   *
+   * Each environment has its own Medusa, with its own product ids.
+   * So getProduct will fail to find actual medusa productIds in the static catalogue test data.
+   *
+   */
   async getProduct({ prisonId, productId }: ProductRequest): Promise<ProductResponse> {
-    return this.get(
-      {
-        path: PATHS.PRODUCT.replace(':productId', encodeURIComponent(productId)),
-        query: { prisonId },
-      },
-      asSystem(),
-    )
+    const limit = 12
+    for (let offset = 0; ; offset += limit) {
+      // eslint-disable-next-line no-await-in-loop
+      const page = await this.getPrisonProducts({ prisonId, limit, offset })
+      const product = page.products.find(p => p.id === productId)
+      if (product) return { product }
+    }
   }
+
+  // async getProduct({ prisonId, productId }: ProductRequest): Promise<ProductResponse> {
+  //   return this.get(
+  //     {
+  //       path: PATHS.PRODUCT.replace(':productId', encodeURIComponent(productId)),
+  //       query: { prisonId },
+  //     },
+  //     asSystem(),
+  //   )
+  // }
 }

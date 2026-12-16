@@ -11,6 +11,8 @@ const PRODUCT_PAGE = '/canteen/product/prod_01M9WJNAFV6306QJT1DK9XM24C'
 test.describe('Canteen Product details page', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
+    // Until GET /api/products/{productId} exists, the product is found in the prison's products
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await loginWithPrisonerAuth(page)
     await page.goto(PRODUCT_PAGE)
   })
@@ -86,7 +88,6 @@ test.describe('Canteen Product details page', () => {
 
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
-    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await page.goto('/canteen?category=STAMPS')
     await expect(page.locator('[data-basket-label]')).toHaveText('Basket total (1 item)')
     await expect(
@@ -105,6 +106,8 @@ test.describe('Canteen Product details page without JavaScript', () => {
 
   test.beforeEach(async ({ page }) => {
     await resetStubs()
+    // Until GET /api/products/{productId} exists, the product is found in the prison's products
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await loginWithPrisonerAuth(page)
     await page.goto(PRODUCT_PAGE)
   })

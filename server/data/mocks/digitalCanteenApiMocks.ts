@@ -80,7 +80,7 @@ const digitalCanteenApiMocks: ApiMocks = {
 
   // CRC-1071 is UI only: the proposed endpoint for the product details page, and for the basket's prices
   getProduct: {
-    realEndpointReady: false,
+    realEndpointReady: true,
     mock: async ({ productId }): Promise<ProductResponse> => {
       const product = catalogue.products.find(p => p.id === productId)
       if (!product) {

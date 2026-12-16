@@ -1,6 +1,6 @@
 import { Response, SuperAgentRequest } from 'superagent'
 import { stubFor } from './wiremock'
-import catalogueData from '../../server/data/mocks/data/catalogue.json'
+import prisonProducts from './fixtures/prisonProducts.json'
 
 const digitalCanteenApi = {
   stubPing: (httpStatus = 200): SuperAgentRequest =>
@@ -99,39 +99,24 @@ const digitalCanteenApi = {
 
 export default digitalCanteenApi
 
-// Three categories of the app's mock catalogue
-const STUBBED_CATEGORIES = ['BATTERIES', 'HOT DRINKS - TEA', 'STAMPS']
+const prisonProductCategories = [
+  ...new Set(prisonProducts.map((product: { selectionCategory: string }) => product.selectionCategory)),
+]
+  .sort()
+  .map(name => ({
+    name,
+    count: prisonProducts.filter((product: { selectionCategory: string }) => product.selectionCategory === name).length,
+  }))
 
-const prisonProducts = catalogueData.categories
-  .filter(category => STUBBED_CATEGORIES.includes(category.name))
-  .flatMap(category =>
-    category.products.map(({ id, variantId, title, description, price, allergens }) => ({
-      id,
-      title,
-      description,
-      thumbnail: '/assets/images/products/placeholder.svg',
-      selectionCategory: category.name,
-      allergens,
-      variantId,
-      price,
-      currencyCode: 'gbp',
-    })),
-  )
-  .sort((a, b) => a.title.localeCompare(b.title, 'en'))
-
-const prisonProductCategories = STUBBED_CATEGORIES.map(name => ({
-  name,
-  count: prisonProducts.filter(product => product.selectionCategory === name).length,
-}))
-
-// A page of 12 of the prison's products
+// A page of the prison's products, or of one category's products, as the API returns it
 const prisonProductsPage = (prisonId: string, { category, offset }: { category?: string; offset: number }) => {
-  const products = prisonProducts.filter(product => !category || product.selectionCategory === category)
+  const products = prisonProducts.filter(
+    (product: { selectionCategory: string }) => !category || product.selectionCategory === category,
+  )
   return {
     products: products.slice(offset, offset + 12),
     categories: prisonProductCategories,
     count: products.length,
-    limit: 12,
     offset,
     prison: prisonId,
   }
