@@ -4,6 +4,9 @@
 generic-service:
   replicaCount: 1
 
+  # the IRSA service account name for accessing AWS resources
+  serviceAccountName: "hmpps-digital-canteen-ui"
+
   ingress:
     hosts:
       - digital-canteen-ui-test.hmpps.service.justice.gov.uk
