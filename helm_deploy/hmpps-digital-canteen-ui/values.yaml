@@ -3,7 +3,8 @@ generic-service:
   productId: 'DPS128' # productId for the product that this belongs too, i.e. DPS001, see README.md for details
 
   # the IRSA service account name for accessing AWS resources
-  serviceAccountName: "hmpps-digital-canteen-ui"
+  # uncomment, and remove line from specific dev and test yamls, once this is setup for prod and preprod
+  # serviceAccountName: "hmpps-digital-canteen-ui"
 
   replicaCount: 1
 
