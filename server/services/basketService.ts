@@ -24,8 +24,8 @@ export interface BasketStore {
 // A change from a basket control (server/views/components/basket-control.njk)
 export interface BasketChange {
   prisonId: string
-  // The product's handle, to look up its title and price in the catalogue when it isn't in the basket yet
-  handle: string
+  // The product's id, to look up its title and price in the catalogue when it isn't in the basket yet
+  productId: string
   variantId: string
   action: BasketAction
 }
@@ -33,7 +33,7 @@ export interface BasketChange {
 // What a product's basket control shows
 export interface BasketControlProduct {
   variantId: string
-  handle: string
+  productId: string
   title: string
   quantity: number
   atMaxQuantity: boolean
@@ -65,8 +65,8 @@ export default class BasketService {
   }
 
   // Each product's quantity in the basket, for its basket control. A product without a variant can't be added.
-  // A product needs what basketControl() sends and shows: its variant id, handle and title
-  async withQuantities<Product extends { variantId: string | null; handle: string; title: string }>(
+  // A product needs what basketControl() sends and shows: its variant id, productId and title
+  async withQuantities<Product extends { variantId: string | null; productId: string; title: string }>(
     store: BasketStore,
     products: Product[],
   ): Promise<(Product & { quantity: number; atMaxQuantity: boolean })[]> {
@@ -80,11 +80,11 @@ export default class BasketService {
   async getRows(store: BasketStore): Promise<BasketRow[]> {
     return Object.values(store.basket ?? {}).map(line => ({
       variantId: line.variantId,
-      handle: line.handle,
+      productId: line.productId,
       title: line.title,
       quantity: line.quantity,
       atMaxQuantity: line.quantity >= MAX_QUANTITY,
-      href: productHref(line.handle),
+      href: productHref(line.productId),
       unitPrice: penceToPrice(line.unitPricePence),
       lineTotal: penceToPrice(line.unitPricePence * line.quantity),
     }))
@@ -108,7 +108,7 @@ export default class BasketService {
     return {
       product: {
         variantId: product.variantId,
-        handle: product.handle,
+        productId: product.productId,
         title: product.title,
         quantity,
         atMaxQuantity: quantity >= MAX_QUANTITY,
@@ -120,9 +120,9 @@ export default class BasketService {
     }
   }
 
-  private async findProduct({ prisonId, handle, variantId }: BasketChange): Promise<BasketProduct | undefined> {
-    const product = await this.productCatalogueService.getProduct({ prisonId, handle })
+  private async findProduct({ prisonId, productId, variantId }: BasketChange): Promise<BasketProduct | undefined> {
+    const product = await this.productCatalogueService.getProduct({ prisonId, productId })
     if (!product || product.variantId !== variantId || product.unitPricePence === null) return undefined
-    return { variantId, handle: product.handle, title: product.title, unitPricePence: product.unitPricePence }
+    return { variantId, productId: product.productId, title: product.title, unitPricePence: product.unitPricePence }
   }
 }

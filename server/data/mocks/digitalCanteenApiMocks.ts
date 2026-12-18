@@ -3,7 +3,7 @@ import type DigitalCanteenApiClient from '../digitalCanteenApiClient'
 
 import catalogueData from './data/catalogue.json'
 import basketData from './data/basket.json'
-import { Product, ProductCategoriesResponse, ProductResponse, ProductsResponse } from '../../model/medusa.product.model'
+import { PrisonProduct, PrisonProductsResponse, ProductResponse } from '../../model/medusa.product.model'
 import { GetBasketResponse } from '../../model/medusa.basket.model'
 import { BalanceResponse } from '../../model/canteen.model'
 
@@ -31,42 +31,29 @@ interface EndpointMock<Method> {
 
 type ApiMocks = { [Name in keyof ApiMethods]: EndpointMock<ApiMethods[Name]> }
 
-const slugify = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-
-const categoryIdOf = (handle: string) => `pcat_${handle}`
-
-// The catalogue as the API returns it: products sorted by title, each with its category's id
+// The catalogue as the API returns it: products sorted by title, and categories sorted by name
 const catalogue = (() => {
-  const products = catalogueData.categories
+  const products: PrisonProduct[] = catalogueData.categories
     .flatMap(category =>
-      category.products.map(({ title, price, allergens }) => {
-        const handle = slugify(title)
-        const product: Product = {
-          id: `prod_${handle}`,
-          title,
-          handle,
-          description: title,
-          thumbnail: '/assets/images/products/placeholder.svg',
-          metadata: { allergens },
-          variants: [{ id: `variant_${handle}`, calculatedPrice: { calculatedAmount: price, currencyCode: 'gbp' } }],
-        }
-        return { categoryId: categoryIdOf(category.handle), product }
-      }),
+      category.products.map(({ id, variantId, title, description, price, allergens }) => ({
+        id,
+        title,
+        description,
+        thumbnail: '/assets/images/products/placeholder.svg',
+        selectionCategory: category.name,
+        allergens,
+        variantId,
+        price,
+        currencyCode: 'gbp',
+      })),
     )
-    .sort((a, b) => a.product.title.localeCompare(b.product.title, 'en'))
+    .sort((a, b) => a.title.localeCompare(b.title, 'en'))
 
-  const productCategories = catalogueData.categories.map(category => ({
-    id: categoryIdOf(category.handle),
-    name: category.name,
-    handle: category.handle,
-    productCount: category.products.length,
-  }))
+  const categories = catalogueData.categories
+    .map(category => ({ name: category.name, count: category.products.length }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
 
-  return { products, productCategories }
+  return { products, categories }
 })()
 
 const basket: GetBasketResponse = basketData
@@ -75,33 +62,32 @@ const basket: GetBasketResponse = basketData
 const copy = <T>(data: T): T => structuredClone(data)
 
 const digitalCanteenApiMocks: ApiMocks = {
-  // Product catalogue: CRC-894 is UI only, so the real endpoints don't exist yet
+  // Product catalogue
 
-  getProductCategories: {
-    realEndpointReady: false,
-    mock: async (): Promise<ProductCategoriesResponse> => ({ productCategories: copy(catalogue.productCategories) }),
-  },
-
-  getProducts: {
-    realEndpointReady: false,
-    mock: async ({ categoryId, limit, offset }): Promise<ProductsResponse> => {
-      const products = catalogue.products
-        .filter(entry => !categoryId || entry.categoryId === categoryId)
-        .map(entry => entry.product)
-      return { products: copy(products.slice(offset, offset + limit)), count: products.length, offset, limit }
+  getPrisonProducts: {
+    realEndpointReady: true,
+    mock: async ({ category, limit, offset }): Promise<PrisonProductsResponse> => {
+      const products = catalogue.products.filter(product => !category || product.selectionCategory === category)
+      return {
+        products: copy(products.slice(offset, offset + limit)),
+        categories: copy(catalogue.categories),
+        count: products.length,
+        limit,
+        offset,
+      }
     },
   },
 
   // CRC-1071 is UI only: the proposed endpoint for the product details page, and for the basket's prices
   getProduct: {
-    realEndpointReady: false,
-    mock: async ({ handle }): Promise<ProductResponse> => {
-      const entry = catalogue.products.find(({ product }) => product.handle === handle)
-      if (!entry) {
+    realEndpointReady: true,
+    mock: async ({ productId }): Promise<ProductResponse> => {
+      const product = catalogue.products.find(p => p.id === productId)
+      if (!product) {
         // As the real client throws for a 404
         throw Object.assign(new Error('Not Found'), { responseStatus: 404 })
       }
-      return { product: copy(entry.product) }
+      return { product: copy(product) }
     },
   },
 
@@ -133,7 +119,6 @@ const digitalCanteenApiMocks: ApiMocks = {
   },
 
   // Prisoner
-
   retrievePrisonerBalances: {
     realEndpointReady: true,
     mock: async (): Promise<BalanceResponse> => ({

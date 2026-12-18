@@ -6,11 +6,13 @@ import config from '../../server/config'
 import { PATHS } from '../../server/constants/paths'
 
 // A product in the app's mock API responses (server/data/mocks)
-const PRODUCT_PAGE = '/canteen/product/1st-class-stamp'
+const PRODUCT_PAGE = '/canteen/product/prod_01M9WJNAFV6306QJT1DK9XM24C'
 
 test.describe('Canteen Product details page', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
+    // Until GET /api/products/{productId} exists, the product is found in the prison's products
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await loginWithPrisonerAuth(page)
     await page.goto(PRODUCT_PAGE)
   })
@@ -49,7 +51,7 @@ test.describe('Canteen Product details page', () => {
     await expect(productDetailsPage.productImage).toBeVisible()
     await expect(productDetailsPage.productName).toHaveText('1st Class Stamp')
     await expect(productDetailsPage.productDescription).toBeVisible()
-    await expect(productDetailsPage.productPrice).toHaveText('£0.63')
+    await expect(productDetailsPage.productPrice).toHaveText('£1.70')
     await expect(productDetailsPage.addToBasketButton).toBeVisible()
     await expect(productDetailsPage.ingredientsSection).toBeVisible()
     await expect(productDetailsPage.allergensSection).toBeVisible()
@@ -65,11 +67,11 @@ test.describe('Canteen Product details page', () => {
     await productDetailsPage.addToBasketButton.click()
     await expect(productDetailsPage.quantity).toHaveText('1 in basket')
     await expect(productDetailsPage.basketLabel).toHaveText('Basket total (1 item)')
-    await expect(productDetailsPage.basketTotal).toHaveText('£ 0.63')
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 1.70')
 
     await productDetailsPage.increaseQuantityButton.click()
     await expect(productDetailsPage.quantity).toHaveText('2 in basket')
-    await expect(productDetailsPage.basketTotal).toHaveText('£ 1.26')
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 3.40')
 
     await productDetailsPage.decreaseQuantityButton.click()
     await productDetailsPage.decreaseQuantityButton.click()
@@ -86,7 +88,7 @@ test.describe('Canteen Product details page', () => {
 
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
-    await page.goto('/canteen?category=stamps-stationery-and-cards')
+    await page.goto('/canteen?category=STAMPS')
     await expect(page.locator('[data-basket-label]')).toHaveText('Basket total (1 item)')
     await expect(
       page.locator('[data-qa="product-card"]', { hasText: '1st Class Stamp' }).locator('[data-qa="product-quantity"]'),
@@ -104,6 +106,8 @@ test.describe('Canteen Product details page without JavaScript', () => {
 
   test.beforeEach(async ({ page }) => {
     await resetStubs()
+    // Until GET /api/products/{productId} exists, the product is found in the prison's products
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await loginWithPrisonerAuth(page)
     await page.goto(PRODUCT_PAGE)
   })
@@ -113,12 +117,14 @@ test.describe('Canteen Product details page without JavaScript', () => {
 
     await productDetailsPage.addToBasketButton.click()
 
-    await expect(page).toHaveURL(/\/canteen\/product\/1st-class-stamp#basket-control-variant_1st-class-stamp$/)
+    await expect(page).toHaveURL(
+      /\/canteen\/product\/prod_01M9WJNAFV6306QJT1DK9XM24C#basket-control-variant_01M9WJNB3Q4SVVVGH9B7049JCF$/,
+    )
     productDetailsPage = await ProductDetailsPage.verifyOnPage(page)
     await expect(productDetailsPage.quantity).toHaveText('1 in basket')
     await expect(productDetailsPage.basketLabel).toHaveText('Basket total (1 item)')
 
     await productDetailsPage.increaseQuantityButton.click()
-    await expect(productDetailsPage.basketTotal).toHaveText('£ 1.26')
+    await expect(productDetailsPage.basketTotal).toHaveText('£ 3.40')
   })
 })

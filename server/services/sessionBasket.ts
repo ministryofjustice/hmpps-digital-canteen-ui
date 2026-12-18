@@ -18,8 +18,8 @@ export type BasketAction = (typeof BASKET_ACTIONS)[number]
 
 export interface BasketLine {
   variantId: string
-  // The product's handle, for its page's URL
-  handle: string
+  // The product's id, for its page's URL
+  productId: string
   title: string
   // From the product catalogue when the product was added, never from the browser
   unitPricePence: number
@@ -29,7 +29,7 @@ export interface BasketLine {
 }
 
 // What the basket needs to know about a product to add it
-export type BasketProduct = Pick<BasketLine, 'variantId' | 'handle' | 'title' | 'unitPricePence'>
+export type BasketProduct = Pick<BasketLine, 'variantId' | 'productId' | 'title' | 'unitPricePence'>
 
 // By variant id
 export type SessionBasket = Record<string, BasketLine>
