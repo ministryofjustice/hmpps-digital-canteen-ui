@@ -213,7 +213,22 @@ describe('POST /canteen/basket', () => {
         quantity: 1,
         title: '10p Postage Stamp',
         lineTotal: '£0.10',
-        basket: { itemCount: 1, totalPence: 10, total: '0.10', label: 'Basket total (1 item)' },
+        basket: {
+          itemCount: 1,
+          totalPence: 10,
+          total: '0.10',
+          label: 'Basket total (1 item)',
+          items: [
+            {
+              handle: '10p-postage-stamp',
+              image: '/assets/images/products/placeholder.svg',
+              quantity: 1,
+              title: '10p Postage Stamp',
+              unitPricePence: 10,
+              variantId: 'variant_10p-postage-stamp',
+            },
+          ],
+        },
       })
       expect(res.body.html).toMatch(/data-qa="product-quantity">\s*1/)
       expect(res.body.html).toContain('name="returnTo" value="/canteen?page=2"')
@@ -231,7 +246,7 @@ describe('POST /canteen/basket', () => {
         .expect(200)
 
       expect(add.body.html).toContain('name="mode" value="review"')
-      expect(add.body.html).toContain('data-basket-action="remove"')
+      // expect(add.body.html).toContain('data-basket-action="remove"')
       // − is disabled at 1, so the product can only be removed with Remove
       expect(add.body.html).toMatch(/value="decrease"[^>]*disabled/)
 

@@ -108,6 +108,7 @@ describe('sessionBasket', () => {
         totalPence: 0,
         total: '0.00',
         label: 'Basket total (0 items)',
+        items: [],
       })
     })
 
@@ -126,6 +127,22 @@ describe('sessionBasket', () => {
         totalPence: 201,
         total: '2.01',
         label: 'Basket total (3 items)',
+        items: [
+          {
+            handle: '1st-class-stamp',
+            quantity: 2,
+            title: '1st Class Stamp',
+            unitPricePence: 63,
+            variantId: 'variant_stamp',
+          },
+          {
+            handle: 'milk-chocolate-bar',
+            quantity: 1,
+            title: 'Milk Chocolate Bar',
+            unitPricePence: 75,
+            variantId: 'variant_chocolate',
+          },
+        ],
       })
     })
 
