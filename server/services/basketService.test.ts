@@ -39,6 +39,7 @@ describe('BasketService', () => {
         'variant_1st-class-stamp': {
           variantId: 'variant_1st-class-stamp',
           handle: '1st-class-stamp',
+          image: null,
           title: '1st Class Stamp',
           unitPricePence: 63,
           quantity: 1,
@@ -55,7 +56,22 @@ describe('BasketService', () => {
         previousQuantity: 0,
         quantity: 1,
         lineTotal: '£0.63',
-        summary: { itemCount: 1, totalPence: 63, total: '0.63', label: 'Basket total (1 item)' },
+        summary: {
+          itemCount: 1,
+          totalPence: 63,
+          total: '0.63',
+          label: 'Basket total (1 item)',
+          items: [
+            {
+              handle: '1st-class-stamp',
+              image: null,
+              quantity: 1,
+              title: '1st Class Stamp',
+              unitPricePence: 63,
+              variantId: 'variant_1st-class-stamp',
+            },
+          ],
+        },
       })
     })
 

@@ -26,10 +26,11 @@ export interface BasketLine {
   quantity: number
   // The basket API's id for the line, needed to change its quantity there. Not set until the basket API is used
   lineItemId?: string
+  image?: string
 }
 
 // What the basket needs to know about a product to add it
-export type BasketProduct = Pick<BasketLine, 'variantId' | 'handle' | 'title' | 'unitPricePence'>
+export type BasketProduct = Pick<BasketLine, 'variantId' | 'handle' | 'title' | 'unitPricePence' | 'image'>
 
 // By variant id
 export type SessionBasket = Record<string, BasketLine>
@@ -41,6 +42,7 @@ export interface BasketSummary {
   total: string
   // e.g. 'Basket total (1 item)'
   label: string
+  items: BasketLine[]
 }
 
 const newQuantity = (quantity: number, action: BasketAction): number => {
@@ -84,6 +86,7 @@ export const basketSummary = (basket: SessionBasket | undefined): BasketSummary 
   const itemCount = lines.reduce((total, line) => total + line.quantity, 0)
   const totalPence = lines.reduce((total, line) => total + line.quantity * line.unitPricePence, 0)
   return {
+    items: lines,
     itemCount,
     totalPence,
     total: (totalPence / 100).toFixed(2),

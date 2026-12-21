@@ -16,6 +16,25 @@
   min-height: 50px;
 }
 
+.summary-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:visited,
+  &:active {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid govuk-colour("yellow");
+    outline-offset: 3px;
+  }
+}
+
+
 .summary-card--primary {
   background: #1d70b8;
   color: #fff;
