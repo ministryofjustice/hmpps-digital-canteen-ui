@@ -1,9 +1,9 @@
 import { basketSummary, changeQuantity, MAX_PRODUCTS, MAX_QUANTITY, quantityOf, SessionBasket } from './sessionBasket'
 
-const stamp = { variantId: 'variant_stamp', handle: '1st-class-stamp', title: '1st Class Stamp', unitPricePence: 63 }
+const stamp = { variantId: 'variant_stamp', productId: '1st-class-stamp', title: '1st Class Stamp', unitPricePence: 63 }
 const chocolate = {
   variantId: 'variant_chocolate',
-  handle: 'milk-chocolate-bar',
+  productId: 'milk-chocolate-bar',
   title: 'Milk Chocolate Bar',
   unitPricePence: 75,
 }
@@ -73,7 +73,7 @@ describe('sessionBasket', () => {
           `variant_${index}`,
           {
             variantId: `variant_${index}`,
-            handle: `product-${index}`,
+            productId: `product-${index}`,
             title: `Product ${index}`,
             unitPricePence: 10,
             quantity: 1,
@@ -129,14 +129,14 @@ describe('sessionBasket', () => {
         label: 'Basket total (3 items)',
         items: [
           {
-            handle: '1st-class-stamp',
+            productId: '1st-class-stamp',
             quantity: 2,
             title: '1st Class Stamp',
             unitPricePence: 63,
             variantId: 'variant_stamp',
           },
           {
-            handle: 'milk-chocolate-bar',
+            productId: 'milk-chocolate-bar',
             quantity: 1,
             title: 'Milk Chocolate Bar',
             unitPricePence: 75,
@@ -148,7 +148,7 @@ describe('sessionBasket', () => {
 
     it('has no rounding errors, e.g. 3 × £0.10', () => {
       const basket: SessionBasket = {
-        variant_ten: { variantId: 'variant_ten', handle: '10p', title: '10p', unitPricePence: 10, quantity: 3 },
+        variant_ten: { variantId: 'variant_ten', productId: '10p', title: '10p', unitPricePence: 10, quantity: 3 },
       }
 
       expect(basketSummary(basket).total).toEqual('0.30')

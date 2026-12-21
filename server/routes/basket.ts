@@ -34,25 +34,25 @@ const ID = /^[A-Za-z0-9_-]{1,200}$/
 interface BasketChangeForm {
   action: BasketAction
   variantId: string
-  handle: string
+  productId: string
   // The basket's review, e.g. checkout: its controls have a Remove button
   review: boolean
 }
 
 // Only the product and the change: the product's title and price come from the catalogue, never the form
 const parseBasketChange = (body: Record<string, unknown>): BasketChangeForm | undefined => {
-  const { change, variantId, handle, mode } = body ?? {}
+  const { change, variantId, productId, mode } = body ?? {}
   const valid =
     BASKET_ACTIONS.includes(change as BasketAction) &&
     typeof variantId === 'string' &&
     ID.test(variantId) &&
-    typeof handle === 'string' &&
-    ID.test(handle)
+    typeof productId === 'string' &&
+    ID.test(productId)
   return valid
     ? {
         action: change as BasketAction,
         variantId: variantId as string,
-        handle: handle as string,
+        productId: productId as string,
         review: mode === 'review',
       }
     : undefined
@@ -81,7 +81,7 @@ export default function basketRoutes(router: Router, auditService: AuditService,
     const user = req.user as LaunchpadUser
     const result = await basketService.changeQuantity(req.session, {
       prisonId: user.establishment.agency_id,
-      handle: form.handle,
+      productId: form.productId,
       variantId: form.variantId,
       action: form.action,
     })

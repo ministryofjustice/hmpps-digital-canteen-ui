@@ -1,8 +1,9 @@
-import { SuperAgentRequest } from 'superagent'
+import { Response, SuperAgentRequest } from 'superagent'
 import { Page } from '@playwright/test'
 import { stubFor } from './wiremock'
+import prisonProducts from './fixtures/prisonProducts.json'
 
-export default {
+const digitalCanteenApi = {
   stubPing: (httpStatus = 200): SuperAgentRequest =>
     stubFor({
       request: {
@@ -65,34 +66,61 @@ export default {
       },
     }),
 
-  stubCompletePayment: (cartId = 'TEST_CART_ID', httpStatus = 200): SuperAgentRequest =>
+  stubGetPrisonProducts: (
+    prisonId: string,
+    { category, offset = 0 }: { category?: string; offset?: number } = {},
+    httpStatus = 200,
+  ): SuperAgentRequest =>
     stubFor({
       request: {
-        method: 'POST',
-        urlPattern: `/digitalCanteenApi/api/carts/${cartId}/checkout`,
+        method: 'GET',
+        urlPathPattern: `/digitalCanteenApi/api/prison-products/${prisonId}`,
+        queryParameters: {
+          offset: { equalTo: offset.toString() },
+          category: category ? { equalTo: category } : { absent: true },
+        },
       },
       response: {
         status: httpStatus,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-        jsonBody: {
-          paymentSuccessful: true,
-          orderStatusRecorded: true,
-          orderId: 'order_123',
-          cartId,
-        },
+        jsonBody: prisonProductsPage(prisonId, { category, offset }),
       },
     }),
 
-  stubCompletePaymentFailure: (cartId = 'TEST_CART_ID', httpStatus = 422): SuperAgentRequest =>
-    stubFor({
-      request: {
-        method: 'POST',
-        urlPattern: `/digitalCanteenApi/api/carts/${cartId}/checkout`,
-      },
-      response: {
-        status: httpStatus,
-      },
-    }),
+  // Every page and category of the prison's products that the specs visit
+  stubPrisonCatalogue: (prisonId: string): Promise<Response[]> =>
+    Promise.all([
+      digitalCanteenApi.stubGetPrisonProducts(prisonId),
+      digitalCanteenApi.stubGetPrisonProducts(prisonId, { offset: 12 }),
+      ...prisonProductCategories.map(({ name }) =>
+        digitalCanteenApi.stubGetPrisonProducts(prisonId, { category: name }),
+      ),
+    ]),
+}
+
+export default digitalCanteenApi
+
+const prisonProductCategories = [
+  ...new Set(prisonProducts.map((product: { selectionCategory: string }) => product.selectionCategory)),
+]
+  .sort()
+  .map(name => ({
+    name,
+    count: prisonProducts.filter((product: { selectionCategory: string }) => product.selectionCategory === name).length,
+  }))
+
+// A page of the prison's products, or of one category's products, as the API returns it
+const prisonProductsPage = (prisonId: string, { category, offset }: { category?: string; offset: number }) => {
+  const products = prisonProducts.filter(
+    (product: { selectionCategory: string }) => !category || product.selectionCategory === category,
+  )
+  return {
+    products: products.slice(offset, offset + 12),
+    categories: prisonProductCategories,
+    count: products.length,
+    offset,
+    prison: prisonId,
+  }
 }
 
 export const addBasketItems = async (page: Page) => {

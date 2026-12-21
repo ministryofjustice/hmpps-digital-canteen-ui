@@ -15,11 +15,10 @@ import {
   StatusResponse,
 } from '../model/medusa.basket.model'
 import {
-  ProductCategoriesResponse,
+  PrisonProductsRequest,
+  PrisonProductsResponse,
   ProductRequest,
   ProductResponse,
-  ProductsRequest,
-  ProductsResponse,
 } from '../model/medusa.product.model'
 
 export default class DigitalCanteenApiClient extends RestClient {
@@ -86,33 +85,45 @@ export default class DigitalCanteenApiClient extends RestClient {
     )
   }
 
-  async getProductCategories(prisonId: string): Promise<ProductCategoriesResponse> {
+  async getPrisonProducts({
+    prisonId,
+    category,
+    limit,
+    offset,
+  }: PrisonProductsRequest): Promise<PrisonProductsResponse> {
     return this.get(
       {
-        path: PATHS.PRODUCT_CATEGORIES,
-        query: { prisonId },
+        path: PATHS.PRISON_PRODUCTS.replace(':prisonId', encodeURIComponent(prisonId)),
+        query: { limit, offset, ...(category && { category }) },
       },
       asSystem(),
     )
   }
 
-  async getProducts({ prisonId, categoryId, limit, offset }: ProductsRequest): Promise<ProductsResponse> {
-    return this.get(
-      {
-        path: PATHS.PRODUCTS,
-        query: { prisonId, limit, offset, ...(categoryId && { categoryId }) },
-      },
-      asSystem(),
-    )
+  /*
+   * Workaround until GET /api/products/{productId} is implemented.
+   *
+   * Each environment has its own Medusa, with its own product ids.
+   * So getProduct will fail to find actual medusa productIds in the static catalogue test data.
+   *
+   */
+  async getProduct({ prisonId, productId }: ProductRequest): Promise<ProductResponse> {
+    const limit = 12
+    for (let offset = 0; ; offset += limit) {
+      // eslint-disable-next-line no-await-in-loop
+      const page = await this.getPrisonProducts({ prisonId, limit, offset })
+      const product = page.products.find(p => p.id === productId)
+      if (product) return { product }
+    }
   }
 
-  async getProduct({ prisonId, handle }: ProductRequest): Promise<ProductResponse> {
-    return this.get(
-      {
-        path: PATHS.PRODUCT.replace(':handle', encodeURIComponent(handle)),
-        query: { prisonId },
-      },
-      asSystem(),
-    )
-  }
+  // async getProduct({ prisonId, productId }: ProductRequest): Promise<ProductResponse> {
+  //   return this.get(
+  //     {
+  //       path: PATHS.PRODUCT.replace(':productId', encodeURIComponent(productId)),
+  //       query: { prisonId },
+  //     },
+  //     asSystem(),
+  //   )
+  // }
 }

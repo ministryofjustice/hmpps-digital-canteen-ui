@@ -14,7 +14,7 @@ const render = (rows: BasketRow[]): string => {
 
 const row = (quantity: number): BasketRow => ({
   variantId: 'variant_1st-class-stamp',
-  handle: '1st-class-stamp',
+  productId: '1st-class-stamp',
   title: '1st Class Stamp',
   quantity,
   atMaxQuantity: false,
