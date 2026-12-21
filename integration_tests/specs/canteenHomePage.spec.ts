@@ -6,6 +6,7 @@ import digitalCanteenApi from '../mockApis/digitalCanteenApi'
 test.describe('Canteen home page', () => {
   test.beforeEach(async ({ page }) => {
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
     await loginWithPrisonerAuth(page)
     await page.goto('/canteen')
   })
@@ -50,43 +51,44 @@ test.describe('Canteen home page', () => {
     await expect(canteenPage.searchButton).toHaveText('Search')
   })
 
-  // The product catalogue endpoints aren't in the real API yet, so the catalogue is the app's mock API responses
-  // (server/data/mocks). When they're ready, stub them in mockApis/digitalCanteenApi.ts and update these tests
-
   test('can see the categories, with All products active', async ({ page }) => {
     const canteenPage = await CanteenHomePage.verifyOnPage(page)
 
     const categories = (await canteenPage.categories.allTextContents()).map(text => text.trim())
-    expect(categories).toHaveLength(14)
-    expect(categories.slice(0, 3)).toEqual(['All products (159)', 'Batteries (2)', 'Biscuits and bakery (15)'])
-    await expect(canteenPage.activeCategory).toHaveText('All products (159)')
+    expect(categories).toEqual(['All products (14)', 'Batteries (4)', 'Hot drinks - tea (5)', 'Stamps (5)'])
+    await expect(canteenPage.activeCategory).toHaveText('All products (14)')
   })
 
   test('can see the products', async ({ page }) => {
     const canteenPage = await CanteenHomePage.verifyOnPage(page)
 
-    await expect(canteenPage.productsHeading).toHaveText('All products (159)')
+    await expect(canteenPage.productsHeading).toHaveText('All products (14)')
     await expect(canteenPage.productCards).toHaveCount(12)
 
     const stamp = canteenPage.productCards.first()
-    await expect(stamp.getByRole('link', { name: '10p Postage Stamp' })).toBeVisible()
+    await expect(stamp.getByRole('link', { name: '10p Postage Stamp' })).toHaveAttribute(
+      'href',
+      '/canteen/product/prod_01M9WJNAFVMDABS95T39JD5N44',
+    )
     await expect(stamp.getByText('No allergens')).toBeVisible()
     await expect(stamp.getByText('£0.10')).toBeVisible()
     await expect(stamp.getByRole('button', { name: 'Add to basket 10p Postage Stamp' })).toBeVisible()
   })
 
-  test("can see a product's allergens", async ({ page }) => {
-    await page.goto('/canteen?category=sweets-and-snacks')
+  test("can see a category's products", async ({ page }) => {
+    await page.goto('/canteen?category=HOT+DRINKS+-+TEA')
     const canteenPage = await CanteenHomePage.verifyOnPage(page)
 
-    const chocolate = canteenPage.productCards.filter({ hasText: 'Milk Chocolate Bar' })
-    await expect(chocolate.getByText('Contains: milk, soya')).toBeVisible()
+    await expect(canteenPage.productsHeading).toHaveText('Hot drinks - tea (5)')
+    await expect(canteenPage.activeCategory).toHaveText('Hot drinks - tea (5)')
+    await expect(canteenPage.productCards).toHaveCount(5)
+    await expect(canteenPage.productCard('PG Tips 40s')).toBeVisible()
   })
 
   test('can see the page links', async ({ page }) => {
     const canteenPage = await CanteenHomePage.verifyOnPage(page)
 
-    await expect(canteenPage.pagination.getByRole('link', { name: 'Page 14' })).toBeVisible()
+    await expect(canteenPage.pagination.getByRole('link', { name: 'Page 2' })).toBeVisible()
     await expect(canteenPage.pagination.getByRole('link', { name: /Next/ })).toHaveAttribute('href', '/canteen?page=2')
   })
 })
