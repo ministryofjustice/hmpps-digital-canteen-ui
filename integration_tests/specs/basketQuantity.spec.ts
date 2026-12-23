@@ -13,6 +13,8 @@ test.describe('Adding products to the basket, and changing their quantity', () =
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
     await digitalCanteenApi.stubPrisonCatalogue('CKI')
+    await digitalCanteenApi.stubGetProducts('prod_01M9WJNAFV6306QJT1DK9XM24C')
+    await digitalCanteenApi.stubGetProducts('prod_01M9WJNAFVMDABS95T39JD5N44')
     await loginWithPrisonerAuth(page)
     await page.goto('/canteen')
   })
@@ -160,6 +162,7 @@ test.describe('Without JavaScript', () => {
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
     await digitalCanteenApi.stubPrisonCatalogue('CKI')
+    await digitalCanteenApi.stubGetProducts('prod_01M9WJNAFVMDABS95T39JD5N44')
     await loginWithPrisonerAuth(page)
     await page.goto('/canteen?category=STAMPS')
   })

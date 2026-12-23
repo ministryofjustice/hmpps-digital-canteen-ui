@@ -3,7 +3,7 @@ import type DigitalCanteenApiClient from '../digitalCanteenApiClient'
 
 import catalogueData from './data/catalogue.json'
 import basketData from './data/basket.json'
-import { PrisonProduct, PrisonProductsResponse, ProductResponse } from '../../model/medusa.product.model'
+import { PrisonProduct, PrisonProductsResponse } from '../../model/medusa.product.model'
 import { GetBasketResponse } from '../../model/medusa.basket.model'
 import { BalanceResponse } from '../../model/canteen.model'
 
@@ -35,7 +35,7 @@ type ApiMocks = { [Name in keyof ApiMethods]: EndpointMock<ApiMethods[Name]> }
 const catalogue = (() => {
   const products: PrisonProduct[] = catalogueData.categories
     .flatMap(category =>
-      category.products.map(({ id, variantId, title, description, price, allergens }) => ({
+      category.products.map(({ id, variantId, title, description, price, allergens, ingredients, nutrition }) => ({
         id,
         title,
         description,
@@ -45,6 +45,8 @@ const catalogue = (() => {
         variantId,
         price,
         currencyCode: 'gbp',
+        ingredients,
+        nutrition,
       })),
     )
     .sort((a, b) => a.title.localeCompare(b.title, 'en'))
@@ -78,16 +80,15 @@ const digitalCanteenApiMocks: ApiMocks = {
     },
   },
 
-  // CRC-1071 is UI only: the proposed endpoint for the product details page, and for the basket's prices
   getProduct: {
     realEndpointReady: true,
-    mock: async ({ productId }): Promise<ProductResponse> => {
+    mock: async ({ productId }): Promise<PrisonProduct> => {
       const product = catalogue.products.find(p => p.id === productId)
       if (!product) {
         // As the real client throws for a 404
         throw Object.assign(new Error('Not Found'), { responseStatus: 404 })
       }
-      return { product: copy(product) }
+      return product
     },
   },
 

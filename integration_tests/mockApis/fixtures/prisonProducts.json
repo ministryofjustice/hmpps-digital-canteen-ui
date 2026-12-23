@@ -140,7 +140,59 @@
     "allergens": null,
     "variantId": "variant_01M9WJNB3X4TS8TRZDJG0J902K",
     "price": 3.35,
-    "currencyCode": "gbp"
+    "currencyCode": "gbp",
+    "ingredients": [
+      "Carbonated Water, Sugar, Citric Acid, Natural Flavourings, Preservative (Potassium Sorbate), Colour (Caramel)."
+    ],
+    "nutrition": {
+      "columnHeaders": [
+        "Per 100g"
+      ],
+      "rowData": [
+        {
+          "nutrient": "Energy",
+          "values": [
+            "650kJ"
+          ]
+        },
+        {
+          "nutrient": "Fat",
+          "values": [
+            "8g"
+          ]
+        },
+        {
+          "nutrient": "of which saturates",
+          "values": [
+            "2g"
+          ]
+        },
+        {
+          "nutrient": "Carbohydrate",
+          "values": [
+            "45g"
+          ]
+        },
+        {
+          "nutrient": "of which sugars",
+          "values": [
+            "15g"
+          ]
+        },
+        {
+          "nutrient": "Protein",
+          "values": [
+            "10g"
+          ]
+        },
+        {
+          "nutrient": "Salt",
+          "values": [
+            "0.01g"
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "prod_01M9WJNAFXWDV76BA0H9NNWBNP",

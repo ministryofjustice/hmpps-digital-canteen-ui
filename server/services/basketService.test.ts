@@ -12,6 +12,8 @@ const firstClass: ProductDetails = {
   variantId: 'variant_1st-class-stamp',
   unitPricePence: 63,
   description: '1st Class Stamp',
+  ingredients: null,
+  nutrition: null,
 }
 
 const add = {

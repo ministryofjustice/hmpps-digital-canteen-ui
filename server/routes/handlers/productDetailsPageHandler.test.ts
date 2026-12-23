@@ -35,6 +35,7 @@ afterEach(() => {
 })
 
 const PAGE = '/canteen/product/prod_01M9WJNAFV6306QJT1DK9XM24C'
+const FOOD_ITEM_PAGE = '/canteen/product/prod_01M9WJNAFXTC2Z9K87Z0DT3ZP2'
 const firstClass = { variantId: 'variant_01M9WJNB3Q4SVVVGH9B7049JCF', productId: 'prod_01M9WJNAFV6306QJT1DK9XM24C' }
 
 describe('GET /canteen/product/:id', () => {
@@ -45,8 +46,33 @@ describe('GET /canteen/product/:id', () => {
     expect(res.text).toMatch(/govuk-breadcrumbs__list-item[^>]*>\s*1st Class Stamp/)
     expect(res.text).toMatch(/<h2[^>]*>\s*1st Class Stamp\s*<\/h2>/)
     expect(res.text).toContain('£1.70')
-    expect(res.text).toContain('No allergens')
     expect(res.text).toContain('src="/assets/images/products/placeholder.svg"')
+  })
+
+  it('show the product details for food items', async () => {
+    const res = await request(app).get(FOOD_ITEM_PAGE).expect(200)
+    expect(res.text).toContain('John Smith&#39;s Canteen')
+    expect(res.text).toMatch(/<h2[^>]*>\s*Tetley Tea Original 80s/)
+    expect(res.text).toContain('£3.35')
+    expect(res.text).toContain('src="/assets/images/products/placeholder.svg"')
+    expect(res.text).toContain(
+      'Carbonated Water, Sugar, Citric Acid, Natural Flavourings, Preservative (Potassium Sorbate), Colour (Caramel).',
+    )
+    expect(res.text).toContain('No allergens')
+    expect(res.text).toContain('Quick nutrition guide')
+    expect(res.text).toContain('Per 100g – typical values')
+    expect(res.text).toContain('Energy')
+    expect(res.text).toContain('650kJ')
+    expect(res.text).toContain('Fat')
+    expect(res.text).toContain('8g')
+    expect(res.text).toContain('Of which saturates')
+    expect(res.text).toContain('2g')
+    expect(res.text).toContain('Carbohydrate')
+    expect(res.text).toContain('45g')
+    expect(res.text).toContain('Of which sugars')
+    expect(res.text).toContain('15g')
+    expect(res.text).toContain('Protein')
+    expect(res.text).toContain('10g')
   })
 
   it('shows the standard basket control, which returns to this page, and the basket total', async () => {

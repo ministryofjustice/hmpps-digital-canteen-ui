@@ -54,6 +54,8 @@ describe('digitalCanteenApiMocks', () => {
         variantId: 'variant_01M9WJNB3Q0E108KPN8X2PHMD9',
         price: 0.1,
         currencyCode: 'gbp',
+        ingredients: null,
+        nutrition: null,
       })
     })
 
@@ -85,14 +87,14 @@ describe('digitalCanteenApiMocks', () => {
 
       await Promise.all(
         products.map(async listed => {
-          const { product } = await mocks.getProduct.mock({ prisonId: 'CKI', productId: listed.id })
+          const product = await mocks.getProduct.mock({ prisonId: 'CKI', productId: listed.id })
           expect(product.id).toEqual(listed.id)
         }),
       )
     })
 
     it('returns a product by its id, and a 404 for an unknown id', async () => {
-      const { product } = await mocks.getProduct.mock({ prisonId: 'CKI', productId: 'prod_01M9WJNAFV6306QJT1DK9XM24C' })
+      const product = await mocks.getProduct.mock({ prisonId: 'CKI', productId: 'prod_01M9WJNAFV6306QJT1DK9XM24C' })
 
       expect(product).toEqual(
         expect.objectContaining({ id: 'prod_01M9WJNAFV6306QJT1DK9XM24C', title: '1st Class Stamp' }),

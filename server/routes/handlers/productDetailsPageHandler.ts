@@ -7,13 +7,6 @@ import ProductCatalogueService from '../../services/productCatalogueService'
 import BasketService from '../../services/basketService'
 import { PageHandler } from '../interfaces/pageHandler'
 
-// Ingredients and nutrition aren't in the product catalogue API yet, so every product shows this example until they are
-const EXAMPLE_INGREDIENTS =
-  'Water, Orange Fruit from Concentrate (20%), Acid (Citric Acid), Acidity Regulator (Sodium Citrate),' +
-  ' Natural Orange Flavouring with other Natural Flavourings, Sweeteners (Acesulfame K, Sucralose), ' +
-  'Stabilisers (Cellulose Gum, Sucrose Acetate Isobutyrate), Preservatives (Potassium Sorbate, ' +
-  'Sodium Metabisulphite), Emulsifier (Glycerol Esters of Wood Rosins), Natural Colour (Carotenes)'
-
 export default class ProductDetailsPageHandler implements PageHandler {
   constructor(
     private readonly telemetryService: TelemetryService,
@@ -39,47 +32,10 @@ export default class ProductDetailsPageHandler implements PageHandler {
     }
     const [productWithQuantity] = await this.basketService.withQuantities(req.session, [product])
 
-    const nutritionDetails = {
-      description: 'per 250ml serving (diluted) Typical Values',
-      nutritionData: [
-        {
-          title: 'Energy',
-          value1: '16kJ',
-          value2: '4kcal',
-          percentage: '<1%',
-          isEnergy: true,
-        },
-        {
-          title: 'Fat',
-          value1: '<0.5g',
-          value2: 'Low',
-          percentage: '<1%',
-        },
-        {
-          title: 'Saturates',
-          value1: '<0.1g',
-          value2: 'Low',
-          percentage: '<1%',
-        },
-        {
-          title: 'Sugars',
-          value1: '<0.5g',
-          value2: 'Low',
-          percentage: '1%',
-        },
-        {
-          title: 'Salt',
-          value1: '<0.05g',
-          value2: 'Low',
-          percentage: '1%',
-        },
-      ],
-    }
-
     const productDetails = {
       ...productWithQuantity,
-      ingredients: EXAMPLE_INGREDIENTS,
-      nutritionDetails,
+      ingredients: product.ingredients,
+      nutrition: product.nutrition,
     }
 
     return res.render('pages/product-details-page', {

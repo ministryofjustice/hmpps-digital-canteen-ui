@@ -78,7 +78,7 @@ describe('DigitalCanteenApiClient', () => {
 
   describe('getProduct', () => {
     // Skipped until GET /api/products/{productId} implemented
-    it.skip('should make a GET request to /api/products/{productId} for one product', async () => {
+    it.skip('should make a GET request to /api/product/{productId} for one product', async () => {
       mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
       const response = { product: { id: 'prod_01M9G6KTGC36AZZ5XC3KKH06F5', title: '1st Class Stamp' } }
 

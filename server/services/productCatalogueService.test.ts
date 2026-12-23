@@ -19,10 +19,12 @@ const stamp: PrisonProduct = {
   description: '1st Class Stamp',
   thumbnail: '/assets/images/products/stamp.png',
   selectionCategory: 'STAMPS_STATIONERY_AND_CARDS',
-  allergens: [],
+  allergens: null,
   variantId: 'variant_1',
   price: 0.63,
   currencyCode: 'gbp',
+  ingredients: null,
+  nutrition: null,
 }
 
 const responseWith = (response: Partial<PrisonProductsResponse> = {}): PrisonProductsResponse => ({
@@ -41,7 +43,7 @@ describe('ProductCatalogueService', () => {
   beforeEach(() => {
     client = {
       getPrisonProducts: jest.fn().mockResolvedValue(responseWith()),
-      getProduct: jest.fn().mockResolvedValue({ product: stamp }),
+      getProduct: jest.fn().mockResolvedValue({ ...stamp }),
     }
     service = new ProductCatalogueService(client)
   })
@@ -89,11 +91,13 @@ describe('ProductCatalogueService', () => {
           title: '1st Class Stamp',
           productId: 'prod_1',
           href: '/canteen/product/prod_1',
-          imageUrl: '/assets/images/products/stamp.png',
+          imageUrl: '/assets/images/products/placeholder.svg',
           allergens: 'No allergens',
           price: '£0.63',
           variantId: 'variant_1',
           unitPricePence: 63,
+          ingredients: null,
+          nutrition: null,
         },
       ])
     })
@@ -118,18 +122,19 @@ describe('ProductCatalogueService', () => {
   describe('getProduct', () => {
     it("requests the prison's product by its productId, and maps it to its card and description", async () => {
       const product = await service.getProduct({ prisonId: 'HEI', productId: 'prod_1' })
-
       expect(client.getProduct).toHaveBeenCalledWith({ prisonId: 'HEI', productId: 'prod_1' })
       expect(product).toEqual({
         title: '1st Class Stamp',
-        productId: 'prod_1',
+        description: '1st Class Stamp',
         href: '/canteen/product/prod_1',
-        imageUrl: '/assets/images/products/stamp.png',
+        productId: 'prod_1',
+        imageUrl: '/assets/images/products/placeholder.svg',
         allergens: 'No allergens',
         price: '£0.63',
         variantId: 'variant_1',
         unitPricePence: 63,
-        description: '1st Class Stamp',
+        ingredients: null,
+        nutrition: null,
       })
     })
 

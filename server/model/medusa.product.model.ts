@@ -21,6 +21,8 @@ export interface PrisonProduct {
   variantId: string | null
   price: number | null
   currencyCode: string
+  nutrition: Record<string, number> | null
+  ingredients: string[] | null
 }
 
 export interface PrisonProductsRequest {

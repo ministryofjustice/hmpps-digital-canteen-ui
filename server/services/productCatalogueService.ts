@@ -25,6 +25,8 @@ export interface ProductCard {
   variantId: string | null
   // For the basket's totals, which are added up in pence so there are no rounding errors
   unitPricePence: number | null
+  nutrition: Record<string, number> | null
+  ingredients: string[] | null
 }
 
 // A product's page: its card, with its description
@@ -84,11 +86,13 @@ const toProductCard = (product: PrisonProduct): ProductCard => ({
   title: product.title,
   productId: product.id,
   href: productHref(product.id),
-  imageUrl: product.thumbnail,
+  imageUrl: `/assets/images/products/placeholder.svg`,
   allergens: formatAllergens(product.allergens),
   price: formatPrice(product.price),
   variantId: product.variantId,
   unitPricePence: toPence(product.price),
+  nutrition: product.nutrition,
+  ingredients: product.ingredients,
 })
 
 export default class ProductCatalogueService {
@@ -105,7 +109,7 @@ export default class ProductCatalogueService {
     productId: string
   }): Promise<ProductDetails | undefined> {
     try {
-      const { product } = await this.productCatalogueClient.getProduct({ prisonId, productId })
+      const product = await this.productCatalogueClient.getProduct({ prisonId, productId })
       return { ...toProductCard(product), description: product.description ?? '' }
     } catch (error) {
       if (error.responseStatus === 404) return undefined

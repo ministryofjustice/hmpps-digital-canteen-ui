@@ -86,6 +86,22 @@ const digitalCanteenApi = {
       },
     }),
 
+  stubGetProducts: (productId: string, { prisonId }: { prisonId?: string } = {}, httpStatus = 200): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPathPattern: `/digitalCanteenApi/api/products/${productId}`,
+        queryParameters: {
+          prisonId,
+        },
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: productDetails(productId),
+      },
+    }),
+
   // Every page and category of the prison's products that the specs visit
   stubPrisonCatalogue: (prisonId: string): Promise<Response[]> =>
     Promise.all([
@@ -120,4 +136,8 @@ const prisonProductsPage = (prisonId: string, { category, offset }: { category?:
     offset,
     prison: prisonId,
   }
+}
+
+const productDetails = (productId: string) => {
+  return prisonProducts.find(pr => pr.id === productId)
 }
