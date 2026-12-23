@@ -1,61 +1,52 @@
 /*
- * Product catalogue: the proposed Digital Canteen API contract, to agree with the API team. Based on Medusa's store API
- * (GET /store/product-categories and GET /store/products), with camelCase field names
+ * Product catalogue: the Digital Canteen API's GET /api/prison-products/{prisonId}, which returns a page of a prison's
+ * products with the prison's prices, from Medusa's GET /internal/canteen/products/{id}/prison-products
  */
-export interface ProductCategory {
-  id: string
+
+// A selection category, e.g. 'BATTERIES', with how many of the prison's products are in it. Products with no
+// selection category are in 'UNCATEGORISED'
+export interface PrisonProductCategory {
   name: string
-  handle: string
-  // Not returned by Medusa: the Digital Canteen API is expected to add it
-  productCount: number
+  count: number
 }
 
-export interface ProductCategoriesResponse {
-  productCategories: ProductCategory[]
-}
-
-export interface ProductVariant {
-  id: string
-  // In pounds, e.g. 0.63. Medusa v2 amounts are not in pence
-  calculatedPrice: {
-    calculatedAmount: number
-    currencyCode: string
-  }
-}
-
-export interface Product {
+// A product, with its one variant's id and price on the product
+export interface PrisonProduct {
   id: string
   title: string
-  handle: string
   description: string | null
   thumbnail: string | null
-  metadata: {
-    // Not a Medusa field: stored in product metadata until the allergen data model is agreed
-    allergens?: string[]
-  } | null
-  variants: ProductVariant[]
+  selectionCategory: string
+  allergens: string[] | null
+  variantId: string | null
+  price: number | null
+  currencyCode: string
+  nutrition: Record<string, number> | null
+  ingredients: string[] | null
 }
 
-export interface ProductsRequest {
+export interface PrisonProductsRequest {
   prisonId: string
-  categoryId?: string
+  category?: string
   limit: number
   offset: number
 }
 
-export interface ProductsResponse {
-  products: Product[]
+export interface PrisonProductsResponse {
+  products: PrisonProduct[]
+  // Every category of the prison's products
+  categories: PrisonProductCategory[]
   count: number
-  offset: number
   limit: number
+  offset: number
 }
 
-// GET /api/products/{handle}: one product, by the handle in its page's URL. A 404 if the prison doesn't sell it
+// GET /api/products/{productId}: one product, by the id in its page's URL, as the prison products list returns it
 export interface ProductRequest {
   prisonId: string
-  handle: string
+  productId: string
 }
 
 export interface ProductResponse {
-  product: Product
+  product: PrisonProduct
 }

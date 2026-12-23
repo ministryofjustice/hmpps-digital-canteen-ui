@@ -1,0 +1,208 @@
+[
+  {
+    "id": "prod_01M9WJNAFVMDABS95T39JD5N44",
+    "title": "10p Postage Stamp",
+    "description": "10p Postage Stamp Sheet 25s",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "STAMPS",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3Q0E108KPN8X2PHMD9",
+    "price": 0.1,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFTG8656JNYRYSDSJCP",
+    "title": "1p Postage Stamp",
+    "description": "1p Postage Stamp Sheet  25s",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "STAMPS",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3QVH6W87FZ7A075GRZ",
+    "price": 0.01,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFV6306QJT1DK9XM24C",
+    "title": "1st Class Stamp",
+    "description": "RCP 1st class Postage Stamp Sheet 50s",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "STAMPS",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3Q4SVVVGH9B7049JCF",
+    "price": 1.7,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFV283WD70EHRZPPY26",
+    "title": "2nd Class Stamp",
+    "description": "2nd class Postage Stamp Sheet 50s",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "STAMPS",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3QEG3519NFG41Z3VS8",
+    "price": 0.87,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFVVRX3V0QD58E8VTQ9",
+    "title": "Alkaline AA Batteries 5pk",
+    "description": "Excelltec AA Batteries",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "BATTERIES",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3S9367A4H0VBCASWWS",
+    "price": 1.99,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFVWYP8GAVHW6G2308A",
+    "title": "Alkaline AAA Battery 5pk",
+    "description": "Excelltec AAA Batteries",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "BATTERIES",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3S3XAMK75R6K5DJPRW",
+    "price": 1.99,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFVXXMVK52WZMY89ZB8",
+    "title": "Duracell AA Battery (4's)",
+    "description": "Duracell Plus Power Boost AA",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "BATTERIES",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3SZ8CW79D156D32992",
+    "price": 5.0,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFV7T815D4V7ZNKE9EZ",
+    "title": "Duracell AAA Battery (4's)",
+    "description": "Duracell Plus Powr Boost AAA",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "BATTERIES",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3SMJ57SVW5EAFJ2PMH",
+    "price": 5.0,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFV1TXGDYE79D3XD13T",
+    "title": "Large 2nd Class Stamp",
+    "description": "Large 2nd Class Stamp Sheet",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "STAMPS",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3Q40HVBRXQ9CES09KB",
+    "price": 1.55,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFX2E00H8257ZQXM84Q",
+    "title": "LF FT Camomile Tea 20s",
+    "description": "Lichfields FT Camomile Tea",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "HOT DRINKS - TEA",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3X1PFE404JZPX79XEJ",
+    "price": 1.99,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFXFWQV5MPTHZNYZG78",
+    "title": "LF Peppermint Tea 20s",
+    "description": "LF Peppermint Tea",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "HOT DRINKS - TEA",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3X812VK3W3Q2TWMGH6",
+    "price": 1.99,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFXA0EMFXP7JSQ57QGW",
+    "title": "PG Tips 40s",
+    "description": "RCP PG Tips PM175",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "HOT DRINKS - TEA",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3XH446TW2VWD4VQWQ2",
+    "price": 1.75,
+    "currencyCode": "gbp"
+  },
+  {
+    "id": "prod_01M9WJNAFXTC2Z9K87Z0DT3ZP2",
+    "title": "Tetley Tea Original 80s",
+    "description": "Tetley Tea Original 80s",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "HOT DRINKS - TEA",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3X4TS8TRZDJG0J902K",
+    "price": 3.35,
+    "currencyCode": "gbp",
+    "ingredients": [
+      "Carbonated Water, Sugar, Citric Acid, Natural Flavourings, Preservative (Potassium Sorbate), Colour (Caramel)."
+    ],
+    "nutrition": {
+      "columnHeaders": [
+        "Per 100g"
+      ],
+      "rowData": [
+        {
+          "nutrient": "Energy",
+          "values": [
+            "650kJ"
+          ]
+        },
+        {
+          "nutrient": "Fat",
+          "values": [
+            "8g"
+          ]
+        },
+        {
+          "nutrient": "of which saturates",
+          "values": [
+            "2g"
+          ]
+        },
+        {
+          "nutrient": "Carbohydrate",
+          "values": [
+            "45g"
+          ]
+        },
+        {
+          "nutrient": "of which sugars",
+          "values": [
+            "15g"
+          ]
+        },
+        {
+          "nutrient": "Protein",
+          "values": [
+            "10g"
+          ]
+        },
+        {
+          "nutrient": "Salt",
+          "values": [
+            "0.01g"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "prod_01M9WJNAFXWDV76BA0H9NNWBNP",
+    "title": "Yorkshire Tea 40s",
+    "description": "Yorkshire Tea Bags PM235",
+    "thumbnail": "/assets/images/products/placeholder.svg",
+    "selectionCategory": "HOT DRINKS - TEA",
+    "allergens": null,
+    "variantId": "variant_01M9WJNB3XME0KF2QP686Q7SBQ",
+    "price": 2.35,
+    "currencyCode": "gbp"
+  }
+]

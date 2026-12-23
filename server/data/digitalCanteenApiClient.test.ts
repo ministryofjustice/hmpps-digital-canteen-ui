@@ -43,39 +43,20 @@ describe('DigitalCanteenApiClient', () => {
     })
   })
 
-  describe('getProductCategories', () => {
-    it("should make a GET request to /api/product-categories for the prisoner's prison", async () => {
+  describe('getPrisonProducts', () => {
+    const response = { products: [] as never[], categories: [] as never[], count: 0, offset: 12, limit: 12 }
+
+    it("should make a GET request to /api/prison-products/{prisonId} for a page of the prison's products", async () => {
       const token = 'test-system-token'
       mockAuthenticationClient.getToken.mockResolvedValue(token)
-      const response = {
-        productCategories: [{ id: 'pcat_batteries', name: 'Batteries', handle: 'batteries', productCount: 2 }],
-      }
 
       nock(config.apis.digitalCanteenApi.url)
-        .get('/api/product-categories')
-        .query({ prisonId: 'HEI' })
+        .get('/api/prison-products/HEI')
+        .query({ limit: '12', offset: '12' })
         .matchHeader('authorization', `Bearer ${token}`)
         .reply(200, response)
 
-      const result = await digitalPinPhoneApiClient.getProductCategories('HEI')
-
-      expect(nock.isDone()).toBe(true)
-      expect(result).toEqual(response)
-    })
-  })
-
-  describe('getProducts', () => {
-    const response = { products: [] as never[], count: 0, offset: 12, limit: 12 }
-
-    it('should make a GET request to /api/products for a page of all products', async () => {
-      mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
-
-      nock(config.apis.digitalCanteenApi.url)
-        .get('/api/products')
-        .query({ prisonId: 'HEI', limit: '12', offset: '12' })
-        .reply(200, response)
-
-      const result = await digitalPinPhoneApiClient.getProducts({ prisonId: 'HEI', limit: 12, offset: 12 })
+      const result = await digitalPinPhoneApiClient.getPrisonProducts({ prisonId: 'HEI', limit: 12, offset: 12 })
 
       expect(nock.isDone()).toBe(true)
       expect(result).toEqual(response)
@@ -85,32 +66,31 @@ describe('DigitalCanteenApiClient', () => {
       mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
 
       nock(config.apis.digitalCanteenApi.url)
-        .get('/api/products')
-        .query({ prisonId: 'HEI', categoryId: 'pcat_batteries', limit: '12', offset: '0' })
+        .get('/api/prison-products/HEI')
+        .query({ category: 'BATTERIES', limit: '12', offset: '0' })
         .reply(200, response)
 
-      await digitalPinPhoneApiClient.getProducts({
-        prisonId: 'HEI',
-        categoryId: 'pcat_batteries',
-        limit: 12,
-        offset: 0,
-      })
+      await digitalPinPhoneApiClient.getPrisonProducts({ prisonId: 'HEI', category: 'BATTERIES', limit: 12, offset: 0 })
 
       expect(nock.isDone()).toBe(true)
     })
   })
 
   describe('getProduct', () => {
-    it('should make a GET request to /api/products/{handle} for one product', async () => {
+    // Skipped until GET /api/products/{productId} implemented
+    it.skip('should make a GET request to /api/product/{productId} for one product', async () => {
       mockAuthenticationClient.getToken.mockResolvedValue('test-system-token')
-      const response = { product: { id: 'prod_1st-class-stamp', handle: '1st-class-stamp' } }
+      const response = { product: { id: 'prod_01M9G6KTGC36AZZ5XC3KKH06F5', title: '1st Class Stamp' } }
 
       nock(config.apis.digitalCanteenApi.url)
-        .get('/api/products/1st-class-stamp')
+        .get('/api/products/prod_01M9G6KTGC36AZZ5XC3KKH06F5')
         .query({ prisonId: 'HEI' })
         .reply(200, response)
 
-      const result = await digitalPinPhoneApiClient.getProduct({ prisonId: 'HEI', handle: '1st-class-stamp' })
+      const result = await digitalPinPhoneApiClient.getProduct({
+        prisonId: 'HEI',
+        productId: 'prod_01M9G6KTGC36AZZ5XC3KKH06F5',
+      })
 
       expect(nock.isDone()).toBe(true)
       expect(result).toEqual(response)

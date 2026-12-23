@@ -12,6 +12,9 @@ test.describe('Adding products to the basket, and changing their quantity', () =
     await resetStubs()
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
+    await digitalCanteenApi.stubGetProducts('prod_01M9WJNAFV6306QJT1DK9XM24C')
+    await digitalCanteenApi.stubGetProducts('prod_01M9WJNAFVMDABS95T39JD5N44')
     await loginWithPrisonerAuth(page)
     await page.goto('/canteen')
   })
@@ -87,7 +90,7 @@ test.describe('Adding products to the basket, and changing their quantity', () =
       .click()
 
     await expect(canteenPage.basketLabel).toHaveText('Basket total (3 items)')
-    await expect(canteenPage.basketTotal).toHaveText('£ 1.36')
+    await expect(canteenPage.basketTotal).toHaveText('£ 3.50')
   })
 
   test('changes made at the same time to different products are all kept', async ({ page }) => {
@@ -96,14 +99,17 @@ test.describe('Adding products to the basket, and changing their quantity', () =
     // Both submitted in the same instant, as two very fast clicks would be. The basket is kept in the session, so
     // changes made at the same time could otherwise each start from the same basket, and one be lost
     await page.evaluate(() => {
-      ;['basket-control-variant_10p-postage-stamp', 'basket-control-variant_1st-class-stamp'].forEach(id => {
+      ;[
+        'basket-control-variant_01M9WJNB3Q0E108KPN8X2PHMD9',
+        'basket-control-variant_01M9WJNB3Q4SVVVGH9B7049JCF',
+      ].forEach(id => {
         const form = document.getElementById(id) as HTMLFormElement
         form.requestSubmit(form.querySelector<HTMLButtonElement>('[data-basket-action="add"]'))
       })
     })
 
     await expect(canteenPage.basketLabel).toHaveText('Basket total (2 items)')
-    await expect(canteenPage.basketTotal).toHaveText('£ 0.73')
+    await expect(canteenPage.basketTotal).toHaveText('£ 1.80')
     await page.reload()
     await expect(canteenPage.basketLabel).toHaveText('Basket total (2 items)')
   })
@@ -126,7 +132,7 @@ test.describe('Adding products to the basket, and changing their quantity', () =
     canteenPage = await CanteenHomePage.verifyOnPage(page)
     await expect(canteenPage.basketLabel).toHaveText('Basket total (1 item)')
 
-    await page.goto('/canteen?category=stamps-stationery-and-cards')
+    await page.goto('/canteen?category=STAMPS')
     canteenPage = await CanteenHomePage.verifyOnPage(page)
     await expect(canteenPage.productCard(TEN_PENCE_STAMP).locator('[data-qa="product-quantity"]')).toHaveText(
       '1 in basket',
@@ -155,8 +161,10 @@ test.describe('Without JavaScript', () => {
     await resetStubs()
     // The home page shows the prisoner's spends balance
     await digitalCanteenApi.stubGetBalances('A-BOOKING-ID')
+    await digitalCanteenApi.stubPrisonCatalogue('CKI')
+    await digitalCanteenApi.stubGetProducts('prod_01M9WJNAFVMDABS95T39JD5N44')
     await loginWithPrisonerAuth(page)
-    await page.goto('/canteen?category=stamps-stationery-and-cards')
+    await page.goto('/canteen?category=STAMPS')
   })
 
   test('the basket controls work as forms, returning to the same page', async ({ page }) => {
@@ -167,9 +175,7 @@ test.describe('Without JavaScript', () => {
       .getByRole('button', { name: /Add to basket/ })
       .click()
 
-    await expect(page).toHaveURL(
-      /\/canteen\?category=stamps-stationery-and-cards#basket-control-variant_10p-postage-stamp$/,
-    )
+    await expect(page).toHaveURL(/\/canteen\?category=STAMPS#basket-control-variant_01M9WJNB3Q0E108KPN8X2PHMD9$/)
     canteenPage = await CanteenHomePage.verifyOnPage(page)
     await expect(canteenPage.productCard(TEN_PENCE_STAMP).locator('[data-qa="product-quantity"]')).toHaveText(
       '1 in basket',

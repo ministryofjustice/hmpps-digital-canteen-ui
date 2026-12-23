@@ -4,7 +4,7 @@ import { MAX_QUANTITY } from './sessionBasket'
 
 const firstClass: ProductDetails = {
   title: '1st Class Stamp',
-  handle: '1st-class-stamp',
+  productId: '1st-class-stamp',
   href: '/canteen/product/1st-class-stamp',
   imageUrl: null,
   allergens: 'No allergens',
@@ -12,9 +12,16 @@ const firstClass: ProductDetails = {
   variantId: 'variant_1st-class-stamp',
   unitPricePence: 63,
   description: '1st Class Stamp',
+  ingredients: null,
+  nutrition: null,
 }
 
-const add = { prisonId: 'HEI', handle: firstClass.handle, variantId: firstClass.variantId, action: 'add' as const }
+const add = {
+  prisonId: 'HEI',
+  productId: firstClass.productId,
+  variantId: firstClass.variantId,
+  action: 'add' as const,
+}
 
 describe('BasketService', () => {
   let productCatalogueService: jest.Mocked<ProductCatalogueService>
@@ -34,11 +41,11 @@ describe('BasketService', () => {
     it("adds a product with the catalogue's title and price, and returns its control and the basket total", async () => {
       const result = await service.changeQuantity(store, add)
 
-      expect(productCatalogueService.getProduct).toHaveBeenCalledWith({ prisonId: 'HEI', handle: '1st-class-stamp' })
+      expect(productCatalogueService.getProduct).toHaveBeenCalledWith({ prisonId: 'HEI', productId: '1st-class-stamp' })
       expect(store.basket).toEqual({
         'variant_1st-class-stamp': {
           variantId: 'variant_1st-class-stamp',
-          handle: '1st-class-stamp',
+          productId: '1st-class-stamp',
           title: '1st Class Stamp',
           unitPricePence: 63,
           quantity: 1,
@@ -47,7 +54,7 @@ describe('BasketService', () => {
       expect(result).toEqual({
         product: {
           variantId: 'variant_1st-class-stamp',
-          handle: '1st-class-stamp',
+          productId: '1st-class-stamp',
           title: '1st Class Stamp',
           quantity: 1,
           atMaxQuantity: false,
@@ -105,14 +112,14 @@ describe('BasketService', () => {
 
       expect(
         await service.withQuantities(store, [
-          { title: 'In basket', handle: 'in', variantId: firstClass.variantId },
-          { title: 'Not in basket', handle: 'not-in', variantId: 'variant_other' },
-          { title: 'No variant', handle: 'none', variantId: null },
+          { title: 'In basket', productId: 'in', variantId: firstClass.variantId },
+          { title: 'Not in basket', productId: 'not-in', variantId: 'variant_other' },
+          { title: 'No variant', productId: 'none', variantId: null },
         ]),
       ).toEqual([
-        { title: 'In basket', handle: 'in', variantId: firstClass.variantId, quantity: 1, atMaxQuantity: false },
-        { title: 'Not in basket', handle: 'not-in', variantId: 'variant_other', quantity: 0, atMaxQuantity: false },
-        { title: 'No variant', handle: 'none', variantId: null, quantity: 0, atMaxQuantity: false },
+        { title: 'In basket', productId: 'in', variantId: firstClass.variantId, quantity: 1, atMaxQuantity: false },
+        { title: 'Not in basket', productId: 'not-in', variantId: 'variant_other', quantity: 0, atMaxQuantity: false },
+        { title: 'No variant', productId: 'none', variantId: null, quantity: 0, atMaxQuantity: false },
       ])
     })
   })
@@ -125,7 +132,7 @@ describe('BasketService', () => {
       expect(await service.getRows(store)).toEqual([
         {
           variantId: 'variant_1st-class-stamp',
-          handle: '1st-class-stamp',
+          productId: '1st-class-stamp',
           title: '1st Class Stamp',
           quantity: 2,
           atMaxQuantity: false,
